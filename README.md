@@ -137,3 +137,33 @@ Cây điều hướng bên trái chia theo báo cáo; mỗi báo cáo là một 
 - **Riêng mỗi báo cáo:** (1) cấu hình biểu nhập (cột, dòng, đơn vị tính), (2) **mẫu file THBC của báo cáo đó** (bộ đọc file riêng), (3) danh sách chỉ tiêu đối chiếu và khóa ghép dòng, (4) mục "Đối chiếu THBC" riêng ngay dưới báo cáo đó.
 - **Cách đối chiếu (dùng chung cho mọi báo cáo):** mỗi báo cáo cung cấp 2 hàm — `soWeb(kỳ, khóa)` lấy số từ biểu nhập và `soTHBC(kỳ, khóa)` đọc từ file THBC đã nạp; phần so sánh (dung sai, "Khớp"/số chênh, cảnh báo khi trình – KTT – phê duyệt, bắt buộc lý do) viết một lần dùng cho tất cả.
 - BC 1953 hiện dùng bảng `thbc_cdt` (đối chiếu theo lũy kế). BC KPI: khung đã tạo sẵn (mục "BC đánh giá KPI" trên cây), chờ biểu mẫu và mẫu THBC KPI.
+
+## Ứng dụng "Chủ đầu tư báo cáo giải ngân" (`/cdt/`, tên miền riêng `cdtbaocaokv8.vercel.app`)
+Chủ đầu tư tự nhập Biểu 01, 02, 03 (21-25), 03 (26-30) (không có Biểu 04); Kho bạc xác nhận số giải ngân, Sở Tài chính xác nhận kế hoạch vốn.
+Dùng chung CSDL với BCĐT-TQ (bảng riêng tiền tố `cdt_`, tự tạo khi chạy lần đầu), danh sách chủ đầu tư lấy từ `rowdef` của BC 1953.
+
+| Thành phần | Nội dung |
+|---|---|
+| `public/cdt/` | Giao diện (index.html, app.js, style.css) |
+| `api/cdt.js` | Cổng API `POST /api/cdt` |
+| `lib/cdtbc.js` | Nghiệp vụ: tài khoản, nhập số, quy trình, biểu tổng hợp, xuất Excel |
+| `test/cdt.js` | Kiểm thử toàn luồng (`npm test`) |
+
+**Cột mỗi biểu**: Kế hoạch vốn, Giải ngân lũy kế, Giải ngân trong tháng (tự tính = lũy kế − lũy kế kỳ trước) chi tiết đúng như cột lũy kế của biểu gốc;
+Tỷ lệ giải ngân (tổng + từng nhóm vốn) và Ước giải ngân tháng sau (nhập theo nhóm vốn, tổng tự cộng); Ghi chú.
+Nhóm vốn: B01/B02 = kéo dài 2025 / năm 2026; B03 (21-25) = 3 CT MTQG; B03 (26-30) = vốn GĐ 2021-2025 điều chuyển / năm 2026 (sửa ở `NHOM` đầu `lib/cdtbc.js`).
+
+**Quy trình** (mỗi kỳ tháng):
+1. Chủ đầu tư nhập (ô trống = giữ số kỳ trước) → *Gửi báo cáo* (hạn mặc định 15h ngày 30). Chưa có bên nào xác nhận thì *Thu hồi* được; đã có thì *Đề nghị sửa* (ghi lý do).
+2. Mỗi KBNN nơi giao dịch (Phòng NV2, PGD 17–27) kiểm tra dòng của phòng mình: nếu khác thì điền **số KBNN** + lý do (bắt buộc), có nút *Điền số BCĐT-TQ*; bấm *Xác nhận số giải ngân* (hạn 15h ngày 01).
+3. Sở Tài chính kiểm tra kế hoạch vốn: nếu khác thì điền **số STC** + lý do; *Xác nhận kế hoạch vốn* (hạn 15h ngày 02).
+4. Đủ xác nhận → *Hoàn thành*, chủ đầu tư in / xuất Excel. KBNN, STC, Quản trị *Trả lại* được bất cứ lúc nào trước khi hoàn thành (bắt buộc lý do; xóa các xác nhận).
+
+**Số chốt**: giải ngân = số KBNN (nếu có), KHV = số STC (nếu có), còn lại = số CĐT. Biểu tổng hợp: chủ đầu tư chưa gửi / bị trả lại thì lũy kế lấy theo BCĐT-TQ (ghi chú trên dòng).
+
+**Tài khoản** (tự tạo): mỗi chủ đầu tư 1 tài khoản (mã ngẫu nhiên), `KBNN - <phòng>` × 12, `Sở Tài chính – xác nhận kế hoạch vốn`, `Quản trị - Phòng Nghiệp vụ 2` (mã mặc định `bc1953`, đổi ngay).
+Quản trị xem / cấp lại mã, tải danh sách mã (CSV) ở tab *Tài khoản*; đặt kỳ hiện tại và hạn nộp ở tab *Kỳ & hạn nộp*.
+
+**Triển khai tên miền riêng**: Vercel → Add New → Project → Import repo `bc1953-web` → đặt tên dự án `cdtbaocaokv8` →
+Environment Variables: `DATABASE_URL` (giống dự án BCĐT-TQ) → Deploy. `vercel.json` tự chuyển gốc `/` của tên miền này sang `/cdt/`.
+Ngoài ra `/cdt/` chạy được trên mọi tên miền hiện có của repo (vd. `https://bcdttq.vercel.app/cdt/`).
