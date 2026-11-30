@@ -193,6 +193,7 @@ td.a{text-align:right}td.a.glk{font-style:normal;font-weight:700;color:#1d3566;b
 .btc{margin-bottom:14px}.bth{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:8px}.bth h3{margin:0}.btb{display:flex;gap:8px;flex-wrap:wrap}
 .btw{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:#fff4e0;border:1px solid #f1d49a;margin:8px 0;color:#7a4a00}.btw b{font-size:14.5px}.btw small{margin-left:auto;color:var(--mut)}
 .btw.ok{background:#effaf2;border-color:#b6e2c3;color:#15803d}.btw.nf{background:#f4f1f1;border-color:var(--line);color:var(--mut)}
+.btws{color:#92620a;font-size:13px}.btch{display:flex;gap:6px;flex-wrap:wrap}.btc2 .n{display:inline-block;min-width:22px;text-align:center;border-radius:999px;padding:0 7px;margin-left:4px;font-size:12px;font-weight:700;background:#f1e6e6;color:#6b2b34}.btc2.thap .n{background:#fff1d6;color:#b45309}.btc2.cao .n{background:#fee2e2;color:#b91c1c}.btc2.khop .n{background:#dcfce7;color:#15803d}.btc2.on .n{background:rgba(255,255,255,.92);color:var(--acc)}
 .btt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.btt input{flex:1;min-width:220px;max-width:340px;padding:7px 12px;border-radius:999px}
 .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--ink)}.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .btsc{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px}
@@ -1162,6 +1163,7 @@ function btFull(){return S.vt==='TH'||(S.vt==='NV2'&&S.scope.length>=12)}
 function btLoad(){var d=S.bt;if(S.btBusy||!S.wf||(d&&d.ky===S.wf.ky))return;S.btBusy=1;
   run('bieuTong',S.token,S.ky,S.xemB||'*').then(function(r){S.bt=r;S.btF=r.co&&btLech(r).n?'lech':'all'}).catch(function(){S.bt={err:1,rows:[],ky:S.wf.ky}}).then(function(){S.btBusy=0;if(S.tab==='tq')drawTq();else if(S.tab==='bt')drawBt()})}
 function btLeaf(d){return d.rows.filter(function(x){return x.k==='row'&&x.n!=null})}
+function btDem(d){var a={all:0,lech:0,thap:0,cao:0,khop:0};if(d.co)d.rows.forEach(function(x){if(x.k!=='row'||x.n==null)return;a.all++;if(x.ttl==='khop')a.khop++;else{a.lech++;if(x.ttl==='thap')a.thap++;if(x.ttl==='cao')a.cao++}});return a}
 function btLech(d){var n=0,th=0,ca=0,kh=0;if(d.co)d.rows.filter(function(x){return x.lv===1&&(x.k==='row'||x.k==='nhom')&&x.n!=null&&x.n>0}).forEach(function(x){if(x.ttl==='khop')kh++;else{n++;if(x.ttl==='thap')th++;if(x.ttl==='cao')ca++}});return{n:n,thap:th,cao:ca,khop:kh}}
 function btD(tt,l){return '<span class="dck '+tt+'">'+(tt==='khop'?'✓ Khớp':(l>0?'+':'−')+fmt(Math.abs(r2(l))))+'</span>'}
 function btKey(x){return [x.a||'',x.b||'',x.c||''].join('|')}
@@ -1170,7 +1172,7 @@ function btGcBind(){var tb=$('btTb');if(!tb)return;tb.onchange=function(e){var i
 function btBody(d){var f=S.btF||'all',q=(S.btQ||'').toLowerCase().trim(),full=!!d.co,h='',nc=3+(full?2:0);
   var rows=d.rows.filter(function(x){
     if(f!=='all'){if(x.k!=='row'||x.n==null)return false;
-      if(f==='lech'&&x.ttl==='khop')return false;if(f==='thap'&&x.ttl!=='thap')return false;if(f==='cao'&&x.ttl!=='cao')return false}
+      if(f==='lech'&&x.ttl==='khop')return false;if(f==='khop'&&x.ttl!=='khop')return false;if(f==='thap'&&x.ttl!=='thap')return false;if(f==='cao'&&x.ttl!=='cao')return false}
     if(q){if(x.k!=='row')return false;if(((x.ten||x.b)+' '+x.c).toLowerCase().indexOf(q)<0)return false}
     return true});
   if(!rows.length)return '<tr><td colspan="'+nc+'" style="text-align:center;padding:22px;color:var(--mut)">'+(f==='all'?'Không có dòng nào.':'✓ Không có dòng nào thuộc nhóm này.')+'</td></tr>';
@@ -1186,10 +1188,10 @@ function btCard(){var d=S.bt&&S.wf&&S.bt.ky===S.wf.ky?S.bt:null,full=btFull(),f=
   if(!d)return h+'<p class="hint" style="padding:18px 0;text-align:center">Đang tính biểu tổng...</p></div>';
   if(d.err)return h+'<p class="hint">Không tải được biểu tổng. Thử tải lại trang.</p></div>';
   var st=btLech(d);
-  if(d.co){h+=st.n?'<div class="btw"><b>⚠ '+st.n+' chủ đầu tư lệch so với THBC</b><span>'+(st.thap?'<span class="dck thap">'+st.thap+' lũy kế thấp hơn</span> ':'')+(st.cao?'<span class="dck cao">'+st.cao+' lũy kế cao hơn</span> ':'')+'<span class="dck khop">'+st.khop+' khớp</span></span>'+(d.meta&&full?'<small>File THBC: '+esc(d.meta.file)+' · '+esc(d.meta.nguoi||'')+'</small>':'')+'</div>':'<div class="btw ok"><b>✓ Khớp THBC toàn bộ</b><span><span class="dck khop">'+st.khop+' chủ đầu tư khớp</span></span>'+(d.meta&&full?'<small>File THBC: '+esc(d.meta.file)+'</small>':'')+'</div>'}
+  if(d.co){h+=st.n?'<div class="btw"><b>⚠ '+st.n+' chủ đầu tư lệch so với THBC</b><span class="btws">trên tổng '+(st.n+st.khop)+' chủ đầu tư có số liệu</span>'+(d.meta&&full?'<small>File THBC: '+esc(d.meta.file)+' · '+esc(d.meta.nguoi||'')+'</small>':'')+'</div>':'<div class="btw ok"><b>✓ Khớp THBC toàn bộ</b><span><span class="dck khop">'+st.khop+' chủ đầu tư khớp</span></span>'+(d.meta&&full?'<small>File THBC: '+esc(d.meta.file)+'</small>':'')+'</div>'}
   else if(full)h+='<div class="btw nf"><b>Chưa có file THBC kỳ '+esc(d.ky)+'</b><span>Vào mục <b>📥 Tải số liệu THBC (TT37)</b> (nhóm Danh mục dùng chung) để tải file THBC; hệ thống sẽ tự đối chiếu và cảnh báo chủ đầu tư thấp hơn / cao hơn.</span></div>';
   if(d.soThua)h+='<div class="rsn" style="background:#fff7e0;border-color:#f1deaa;color:#7a5200;margin:8px 0">Có <b>'+d.soThua+'</b> dòng chưa có trong danh mục (xếp cuối biểu); tổng vẫn bằng tổng 4 biểu con.</div>';
-  h+='<div class="btt"><input type="text" id="btQ" placeholder="🔍 Tìm chủ đầu tư, xã, phường..." value="'+esc(S.btQ||'')+'">'+(d.co?[['lech','Chỉ dòng lệch'],['thap','Lũy kế thấp hơn'],['cao','Lũy kế cao hơn']].map(function(x){return'<button class="pill'+(f===x[0]?' on':'')+'" data-bf="'+x[0]+'">'+x[1]+'</button>'}).join(''):'')+'<button class="pill'+(f==='all'?' on':'')+'" data-bf="all">Tất cả (theo danh mục)</button></div>';
+  var dm=btDem(d);h+='<div class="btt"><input type="text" id="btQ" placeholder="🔍 Tìm chủ đầu tư, xã, phường..." value="'+esc(S.btQ||'')+'">'+(d.co?'<div class="btch">'+[['all','Tất cả (theo danh mục)',null,''],['lech','⚠ Lệch',dm.lech,'bad'],['thap','Thấp hơn',dm.thap,'thap'],['cao','Cao hơn',dm.cao,'cao'],['khop','✓ Khớp',dm.khop,'khop']].map(function(x){return'<button class="pill btc2 '+x[3]+(f===x[0]?' on':'')+'" data-bf="'+x[0]+'">'+x[1]+(x[2]==null?'':' <span class="n">'+x[2]+'</span>')+'</button>'}).join('')+'</div>':'<button class="pill'+(f==='all'?' on':'')+'" data-bf="all">Tất cả (theo danh mục)</button>')+'</div>';
   var full2=!!d.co;
   h+='<div class="btsc"><table class="bt"><thead><tr><th>STT</th><th>Chủ đầu tư / đơn vị / xã, phường</th><th>Lũy kế</th>'+(full2?'<th>THBC lũy kế</th><th>Chênh lệch lũy kế</th>':'')+'<th>Ghi chú</th></tr></thead><tbody id="btTb">'+btBody(d)+'</tbody></table></div>';
   if(d.co)h+='<p class="hint" style="margin:6px 0 0">Đối chiếu theo lũy kế · Chênh = số web − THBC (triệu đồng). <span class="dck thap">−</span> thấp hơn THBC · <span class="dck cao">+</span> cao hơn THBC · lệch dưới 1 triệu coi là khớp.</p>';
