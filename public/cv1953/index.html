@@ -1093,7 +1093,11 @@ function tbEdit(cur){var b=$('mbox');b.className='box';
   $('fNo').onclick=dong;$('fX').onclick=dong;ed.focus();dem();ed.oninput=dem;
   ed.onpaste=function(e){e.preventDefault();var t=((e.clipboardData||window.clipboardData).getData('text')||'');document.execCommand('insertText',false,t)};
   b.querySelector('.tbBar').onmousedown=function(e){if(e.target.tagName!=='SELECT')e.preventDefault()};
-  var cmd=function(c,v,css){try{document.execCommand('styleWithCSS',false,!!css)}catch(x){}document.execCommand(c,false,v);ed.focus();dem()};
+  var sv=null,luu=function(){var q=getSelection();if(q.rangeCount&&ed.contains(q.anchorNode))sv=q.getRangeAt(0).cloneRange()};
+  document.addEventListener('selectionchange',luu);var dong0=dong;dong=function(){document.removeEventListener('selectionchange',luu);dong0()};$('fNo').onclick=dong;$('fX').onclick=dong;
+  var cmd=function(c,v,css){ed.focus();if(sv){var q=getSelection();q.removeAllRanges();q.addRange(sv)}
+    var q2=getSelection();if(c!=='removeFormat'&&c.indexOf('justify')<0&&(!q2.rangeCount||q2.isCollapsed)){$('fErr').textContent='Hãy bôi đen đoạn chữ cần định dạng trước, rồi bấm lại.';return}$('fErr').textContent='';
+    try{document.execCommand('styleWithCSS',false,!!css)}catch(x){}document.execCommand(c,false,v);luu();ed.focus();dem()};
   [].forEach.call(b.querySelectorAll('.tbB'),function(x){x.onclick=function(){cmd(x.getAttribute('data-c'),null,false)}});
   [].forEach.call(b.querySelectorAll('[data-fc]'),function(x){x.onclick=function(){cmd('foreColor',x.getAttribute('data-fc'),true)}});
   [].forEach.call(b.querySelectorAll('[data-bc]'),function(x){x.onclick=function(){var c=x.getAttribute('data-bc');cmd('hiliteColor',c||'transparent',true)}});
