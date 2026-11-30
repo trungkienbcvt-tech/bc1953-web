@@ -1252,7 +1252,7 @@ function drawViewer(wf,t){
   wf.list.forEach(function(x){if(x.cham||x.quaHan)late++;if(x.tt==='Đã gửi')cho++;if(['Chưa gửi','Bị trả lại'].indexOf(x.tt)<0)da++});
   var mid='<div style="margin-top:8px"><button class="mini pri" data-go="qt">'+'🔄 Quy trình &amp; hạn nộp'+' →</button></div>';
   var h=hero(wf,mid,dl('Hạn gửi báo cáo',wf.hanHienThi.pgd,wf.hanMs.pgd,false));
-  h+='<div class="ovg">'+ovTile(late?'bad':(da===n?'ok':''),'📤','Đã gửi báo cáo',da+' <small style="font-size:13px;font-weight:500">/ '+n+' phòng</small>',late?late+' phòng chậm / quá hạn':'không có phòng chậm')+
+  h+='<div class="ovg ovg1">'+ovTile(late?'bad':(da===n?'ok':''),'📤','Đã gửi báo cáo',da+' <small style="font-size:13px;font-weight:500">/ '+n+' phòng</small>',late?late+' phòng chậm / quá hạn':'không có phòng chậm')+
     ovTile('','💰','Tổng lũy kế giải ngân',fmt(r2(x4.lk)),'triệu đồng · tháng '+esc(wf.ky)+': '+fmt(r2(x4.th)))+ovGn()+ovTt()+ovLech()+'</div>';
   var tm={};t.list.forEach(function(p){var l=0,m=0;Object.keys(p.b).forEach(function(i){l+=p.b[i].luyke;m+=p.b[i].thang});tm[p.pgd]={lk:l,th:m}});
   h+='<div class="card" style="padding:12px 14px;margin-bottom:14px"><h3 style="margin:0 0 8px;font-size:15px">Tình hình gửi báo cáo của các phòng</h3><div class="btsc"><table class="bt"><thead><tr><th style="text-align:left">Phòng</th><th style="text-align:center">Trạng thái</th><th style="text-align:center">Gửi lúc</th><th>Lũy kế (triệu đồng)</th><th>Trong tháng</th></tr></thead><tbody>'+
