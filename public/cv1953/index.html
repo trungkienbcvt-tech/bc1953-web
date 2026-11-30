@@ -1936,7 +1936,7 @@ function htForm(d,x){var o=DM.opt,thbc=!!o.toanBo,L=x.loai,ma=d.ma_da;
   if(nCt){var ctT=null,ctSeq=0,ctPv=function(){var v=$('hCt').value.trim(),q=++ctSeq,bx=$('hCtPv');if(!v){bx.innerHTML='';$('hCtTenW').style.display='none';return}run('dmCtmtTra',S.token,v).then(function(r){if(q!==ctSeq)return;var kh=r.loi.concat(r.rows.filter(function(x){return x.qg===false}).map(function(x){return x.ma+(x.tenMuc?' ('+x.tenMuc+')':'')}));r.loi=kh;r.rows=r.rows.filter(function(x){return x.qg!==false});var hh=r.rows.map(function(z){return '<div class="ctcard"><div class="ctnh">'+esc(z.nhan)+'</div>'+z.chuoi.map(function(c){return '<div>'+esc(c.ma)+' – '+esc(c.ten)+'</div>'}).join('')+'</div>'}).join('');if(r.loi.length)hh+='<div style="color:#b45309;margin:4px 0">Mã CTMT (không thuộc CTMT QG): <b>'+esc(r.loi.join('; '))+'</b><br><small>Cán bộ điền <b>Tên CTMT</b> ở ô bên dưới (bắt buộc để đưa dự án vào danh mục).</small></div>';$('hCtTenW').style.display=r.loi.length?'block':'none';bx.innerHTML=hh}).catch(function(){})};$('hCt').oninput=function(){clearTimeout(ctT);ctT=setTimeout(ctPv,400)};ctPv()}
   var xnTt=false;
   function luu(btn,sangTiep){var er=$('fErr');er.textContent='';
-    var rec={},tenDx=null,tdKq=null,tenChon='',dmV='',dmLy='',lo='',tr='',ko=false;
+    var rec={},tenDx=null,tdKq=null,dxK=null,tenChon='',dmV='',dmLy='',lo='',tr='',ko=false;
     if(nTen){var sl=document.querySelector('input[name=hTen]:checked');if(!sl){er.textContent='Chọn tên dự án đúng ở mục Tên dự án.';return}
       tenChon=sl.value==='B'?d.tenB:sl.value==='T'?d.tenT:(thbc?$('hTenK').value.trim():$('hTenDx').value.trim());
       if(!tenChon){er.textContent='Chưa nhập tên dự án.';return}
@@ -1957,14 +1957,14 @@ function htForm(d,x){var o=DM.opt,thbc=!!o.toanBo,L=x.loai,ma=d.ma_da;
     btn.disabled=true;$('fNo').disabled=true;
     var p=Object.keys(rec).length?run('dmSua',S.token,ma,rec):Promise.resolve();
     p.then(function(){return ctMoi?run('dmCtmtLuu',S.token,ma,$('hCt').value,$('hCtTen').value):0})
-     .then(function(){return deXuat?run('dmDeXuat',S.token,ma,tr):0})
+       .then(function(){return deXuat?run('dmDeXuat',S.token,ma,tr).then(function(k){dxK=k}):0})
      .then(function(){return (nTt&&(ko||(deXuat&&tr)))?run('dmTtBoQua',S.token,[ma],true):0})
      .then(function(){return tenDx?run('dmTenDeXuat',S.token,ma,tenDx.ten,tenDx.ly).then(function(k){tdKq=k}):0})
      .then(function(){return (nTen||nDm)?run('dmHtLuu',S.token,ma,dmV||'theo',dmLy):0})
      .then(function(){return nTc?run('dmTenDxGiu',S.token,ma):0})
      .then(function(){var chonB=!!(nTen&&tenChon&&tenChon===d.tenB&&d.tenB!==d.tenT),tenDoi=thbc&&rec.ten_da?rec.ten_da:'',nhanh=sangTiep&&nxt&&!(tdKq&&tdKq.tuDuyet)&&!tenDoi&&!chonB;   // nhanh: mở ngay dự án kế tiếp, tải lại cảnh báo ở nền (không bắt chờ)
        if(!nhanh){DM.ht=null;DM.cb=null}if(typeof dmDxLoad==='function')dmDxLoad();
-       toast('Đã lưu dự án '+ma+(tdKq&&tdKq.tuDuyet?' – tên dự án đã cập nhật theo B501':tenDx?' – tên dự án chờ Phòng NV2 duyệt':(deXuat&&tr?' – chủ đầu tư trực thuộc chờ Phòng NV2 duyệt':'')),4000);
+       toast('Đã lưu dự án '+ma+(tdKq&&tdKq.tuDuyet?' – tên dự án đã cập nhật theo B501':tenDx?' – tên dự án chờ Phòng NV2 duyệt':(deXuat&&tr?(dxK&&dxK.truc?' – đã cập nhật chủ đầu tư trực thuộc':' – chủ đầu tư trực thuộc chờ Phòng NV2 duyệt'):'')),4000);
        if(nhanh){htOpen(nxt);dmCbLoad().then(function(){if(typeof dmLoad==='function')dmLoad()});return}
        return dmCbLoad().then(function(){if(typeof dmLoad==='function')dmLoad();if(chonB){kbgdNotice(tenChon,d.tenT,function(){if(sangTiep&&nxt)htOpen(nxt);else dong()});return}if(tdKq&&tdKq.tuDuyet){kbgdNotice(tdKq.ten);return}if(tenDoi){kbgdNotice(tenDoi);return}if(sangTiep&&nxt)htOpen(nxt);else dong()})})
      .catch(function(e){btn.disabled=false;$('fNo').disabled=false;er.textContent=msg(e)})}
@@ -2070,7 +2070,7 @@ function dmForm(r,mac){var o=DM.opt,moi=!r,d=r||mac||{},thbc=!!o.toanBo,khoa=!mo
   var fXn=false;
   $('fOk').onclick=function(){var lo=$('fCdt2').value.trim(),tr=$('fTt').value.trim();$('fErr').textContent='';if(lo&&dmLonOpts(o,d.cdt2||d.cdt||'').indexOf(lo)<0){$('fErr').textContent='Chủ đầu tư lớn "'+lo+'" chưa có trong danh sách – gõ để tìm rồi chọn đúng tên gợi ý.';return}if(tr&&dmTtOpts(o,lo,(d.cdt&&d.cdt2&&d.cdt!==d.cdt2)?d.cdt:'').indexOf(tr)<0){$('fErr').textContent='Chủ đầu tư trực thuộc "'+tr+'" không thuộc chủ đầu tư lớn đã chọn – chọn trong gợi ý hoặc để trống.';return}if(laXa(lo)&&!tr&&!fXn){xn('⚠ Dự án thiếu chủ đầu tư trực thuộc\n\nDự án thuộc '+lo+' nhưng chưa có đơn vị trực thuộc. Vẫn lưu; ở Tra cứu và file xuất dự án được ghi “Thiếu – đề nghị bổ sung” để nhắc bổ sung sau.\n\nLưu luôn?',function(){fXn=true;$('fOk').click()});return}fXn=false;var pgd=!o.toanBo,curTt=(d.cdt&&d.cdt2&&d.cdt!==d.cdt2)?d.cdt:'';
     var rec={ten_da:$('fTen').value,cdt:tr||lo,cdt2:lo};if(o.toanBo)rec.kbnn=$('fKb').value;
-    var tenDx=null,tdKq=null;if(!moi&&pgd&&d.tenB&&d.tenT){var sel=document.querySelector('input[name=fTenR]:checked');if(sel){var tn=sel.value==='B'?d.tenB:sel.value==='T'?d.tenT:$('fTenDx').value.trim(),lyd=sel.value==='K'?$('fLyDo').value.trim():'';
+    var dxK=null,tenDx=null,tdKq=null;if(!moi&&pgd&&d.tenB&&d.tenT){var sel=document.querySelector('input[name=fTenR]:checked');if(sel){var tn=sel.value==='B'?d.tenB:sel.value==='T'?d.tenT:$('fTenDx').value.trim(),lyd=sel.value==='K'?$('fLyDo').value.trim():'';
       if(sel.value==='K'){if(!tn){$('fErr').textContent='Chưa nhập tên dự án đề xuất.';return}if(lyd.length<10){$('fErr').textContent='Bắt buộc ghi lý do tên khác cả B501 và TT85 (ít nhất 10 ký tự).';return}}
       if(tn&&tn!==d.ten_da)tenDx={ten:tn,ly:lyd}}}
     var ma=$('fMa').value.trim(),btn=this,deXuat=!moi&&pgd&&tr!==curTt;btn.disabled=true;
@@ -2079,12 +2079,12 @@ function dmForm(r,mac){var o=DM.opt,moi=!r,d=r||mac||{},thbc=!!o.toanBo,khoa=!mo
     if(!moi){['ten_da','cdt','cdt2','kbnn','dac_thu','ctmt'].forEach(function(k){if(k in rec&&String(rec[k]).trim()===String(d[k]||''))delete rec[k]})}
     var tenDoi=!moi&&thbc&&('ten_da' in rec)?rec.ten_da:'';
     var p=(!moi&&!Object.keys(rec).length)?Promise.resolve():run(moi?'dmThem':'dmSua',S.token,ma,rec);
-    p.then(function(){return (ctNorm($('fCtMa').value)!==ctNorm([d.ctMa,d.ctK].filter(Boolean).join('; '))||($('fCtTenW').style.display!=='none'&&$('fCtTen').value.trim()!==String(d.ctKt||'').trim()))?run('dmCtmtLuu',S.token,ma,$('fCtMa').value,$('fCtTen').value):0}).then(function(){return deXuat?run('dmDeXuat',S.token,ma,tr):0}).then(function(){return tenDx?run('dmTenDeXuat',S.token,ma,tenDx.ten,tenDx.ly).then(function(k){tdKq=k}):0}).then(function(){dong();toast(tdKq&&tdKq.tuDuyet?'Đã lưu – tên dự án đã cập nhật theo B501':tenDx?'Đã lưu – tên dự án đã gửi đề xuất, chờ Phòng NV2 duyệt':deXuat||(moi&&pgd&&tr&&tr!==lo)?'Đã lưu – chủ đầu tư trực thuộc đã gửi đề xuất, chờ Phòng NV2 duyệt':'Đã lưu dự án '+ma,5000);DM.ht=null;DM.cb=null;dmDxLoad();if(DM.moCb)dmCbLoad();dmLoad();if(tdKq&&tdKq.tuDuyet)kbgdNotice(tdKq.ten);else if(tenDoi)kbgdNotice(tenDoi)}).catch(function(e){btn.disabled=false;$('fErr').textContent=msg(e)})}}
+    p.then(function(){return (ctNorm($('fCtMa').value)!==ctNorm([d.ctMa,d.ctK].filter(Boolean).join('; '))||($('fCtTenW').style.display!=='none'&&$('fCtTen').value.trim()!==String(d.ctKt||'').trim()))?run('dmCtmtLuu',S.token,ma,$('fCtMa').value,$('fCtTen').value):0}).then(function(){return deXuat?run('dmDeXuat',S.token,ma,tr).then(function(k){dxK=k}):0}).then(function(){return tenDx?run('dmTenDeXuat',S.token,ma,tenDx.ten,tenDx.ly).then(function(k){tdKq=k}):0}).then(function(){dong();toast(tdKq&&tdKq.tuDuyet?'Đã lưu – tên dự án đã cập nhật theo B501':tenDx?'Đã lưu – tên dự án đã gửi đề xuất, chờ Phòng NV2 duyệt':dxK&&dxK.truc?'Đã lưu – đã cập nhật chủ đầu tư trực thuộc':deXuat||(moi&&pgd&&tr&&tr!==lo)?'Đã lưu – chủ đầu tư trực thuộc đã gửi đề xuất, chờ Phòng NV2 duyệt':'Đã lưu dự án '+ma,5000);DM.ht=null;DM.cb=null;dmDxLoad();if(DM.moCb)dmCbLoad();dmLoad();if(tdKq&&tdKq.tuDuyet)kbgdNotice(tdKq.ten);else if(tenDoi)kbgdNotice(tenDoi)}).catch(function(e){btn.disabled=false;$('fErr').textContent=msg(e)})}}
 function dmTtBulk(btn){btn.disabled=true;
   run('dmDs',S.token,Object.assign({},DM.loc,{sach:1,chiMa:1}),0).then(function(r){btn.disabled=false;
     if(!r||!r.mas||!r.mas.length){toast('Không có dự án nào trong bộ lọc hiện tại. Hãy gõ tên xã/phường vào ô tìm kiếm hoặc chọn chủ đầu tư lớn trước.',6000);return}
     var o=DM.opt,b=$('mbox'),thbc=!!o.toanBo,lons=r.lons.slice().sort(function(x,y){return y.n-x.n});b.className='box wide';
-    b.innerHTML='<div class="fxw"><button type="button" id="fX" aria-label="Đóng">✕</button></div><h3 class="fh">Gán chủ đầu tư trực thuộc hàng loạt</h3><p class="fnote" style="margin-top:0">Đang lọc <b>'+r.mas.length.toLocaleString('vi-VN')+'</b> dự án. Chọn chủ đầu tư lớn rồi chọn đơn vị trực thuộc đã có trong Danh mục chủ đầu tư – hệ thống gán cho <b>tất cả dự án của chủ đầu tư lớn đó</b> trong danh sách lọc.'+(thbc?'':' Phòng giao dịch: hệ thống gửi đề xuất cho từng dự án; đơn vị đã có trong Danh mục được tự duyệt.')+'</p>'
+    b.innerHTML='<div class="fxw"><button type="button" id="fX" aria-label="Đóng">✕</button></div><h3 class="fh">Gán chủ đầu tư trực thuộc hàng loạt</h3><p class="fnote" style="margin-top:0">Đang lọc <b>'+r.mas.length.toLocaleString('vi-VN')+'</b> dự án. Chọn chủ đầu tư lớn rồi chọn đơn vị trực thuộc đã có trong Danh mục chủ đầu tư – hệ thống gán ngay cho <b>tất cả dự án của chủ đầu tư lớn đó</b> trong danh sách lọc'+(thbc?'.':' (chỉ dự án của phòng bạn).')+'</p>'
      +'<div class="fgrid fg1"><label>Chủ đầu tư lớn<select id="btL">'+lons.map(function(x){return '<option value="'+esc(x.lon)+'">'+esc(x.lon||'(trống)')+' – '+x.n+' dự án</option>'}).join('')+'</select></label><label>Chủ đầu tư trực thuộc<select id="btT"></select></label></div>'
      +'<div id="fErr" style="color:#b91c1c;font-size:14px;min-height:20px"></div><div style="margin-top:8px;display:flex;gap:10px;justify-content:flex-end"><button id="fNo">Hủy</button><button class="pri" id="fOk">Gán</button></div>';
     $('modal').style.display='flex';var dong=function(){$('modal').style.display='none';$('mbox').className='box'};$('fNo').onclick=dong;$('fX').onclick=dong;
@@ -2092,8 +2092,8 @@ function dmTtBulk(btn){btn.disabled=true;
     $('btL').onchange=fill;fill();
     $('fOk').onclick=function(){var l=$('btL').value,t=$('btT').value;if(!t){$('fErr').textContent='Chọn chủ đầu tư trực thuộc.';return}
       var n=(lons.filter(function(x){return x.lon===l})[0]||{n:0}).n,bt=this;
-      xn('Gán "'+t+'" cho '+n+' dự án của '+l+'?'+(thbc?'':'\n\nHệ thống gửi đề xuất cho từng dự án.'),function(){bt.disabled=true;$('fNo').disabled=true;
-        run('dmTtHangLoat',S.token,r.mas,l,t).then(function(z){dong();toast('Đã gán '+z.so+' dự án'+(thbc?'':' (tự duyệt '+z.tuDuyet+', còn lại chờ Phòng NV2 duyệt)')+(z.boQua?'; bỏ qua '+z.boQua+' dự án của chủ đầu tư lớn khác':'')+'.',8000);DM.cb=null;DM.ht=null;if(typeof dmDxLoad==='function')dmDxLoad();dmLoad()}).catch(function(e){bt.disabled=false;$('fNo').disabled=false;$('fErr').textContent=msg(e)})})}
+      xn('Gán "'+t+'" cho '+n+' dự án của '+l+'?',function(){bt.disabled=true;$('fNo').disabled=true;
+        run('dmTtHangLoat',S.token,r.mas,l,t).then(function(z){dong();toast('Đã gán '+z.so+' dự án'+(z.boQua?'; bỏ qua '+z.boQua+' dự án của chủ đầu tư lớn khác':'')+'.',8000);DM.cb=null;DM.ht=null;if(typeof dmDxLoad==='function')dmDxLoad();dmLoad()}).catch(function(e){bt.disabled=false;$('fNo').disabled=false;$('fErr').textContent=msg(e)})})}
   }).catch(function(e){btn.disabled=false;toast(msg(e),6000)})}
 function dmBulk(){var o=DM.opt,b=$('mbox');b.className='box wide';
   b.innerHTML='<h3 style="margin:0 0 10px">Gán phân loại hàng loạt</h3><label style="font-size:12.5px;color:var(--mut)">Dán danh sách mã dự án (mỗi dòng một mã, hoặc cách nhau bởi dấu phẩy / khoảng trắng – có thể copy cả cột từ Excel)<textarea id="bMa" rows="7"></textarea></label>'+
