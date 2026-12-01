@@ -434,7 +434,7 @@ header h1 small::before{content:"";width:7px;height:7px;border-radius:50%;backgr
 @media (max-height:800px){.hmg a,.hmg button.t{flex-direction:row;text-align:left;padding:8px 12px;gap:10px}.hmg .ic{width:36px;height:36px;font-size:20px;flex:none}.hml .hmd{padding:8px 16px!important}.hml .hmd .clk{font-size:32px!important}.hml .hmd b{font-size:20px!important}.hms{margin:8px 0 4px}}
 @media (max-height:660px){.hmg span.s{display:none}.hmg a,.hmg button.t{padding:6px 10px}.hmg .ic{width:30px;height:30px;font-size:17px}}
 .hm .hml>.hmd,.hm .hml>.han{flex:1.1 1 auto}.hm .hml>#hmT{flex:1 1 auto;grid-auto-rows:1fr;align-items:stretch}
-.hm .hml>#hmT:has(>.hmnone){flex:0 0 auto;display:block}.hm .hml>#hmT>*{align-items:center}.hm .hml>.hmg{flex:1.2 1 auto;grid-auto-rows:1fr}.hm .hml>.hmg a,.hm .hml>.hmg button.t{justify-content:center}
+.hm .hml>#hmT.hmnil{display:none}.hm .hml>#hmT>*{align-items:center}.hm .hml>.hmg{flex:1.2 1 auto;grid-auto-rows:1fr}.hm .hml>.hmg a,.hm .hml>.hmg button.t{justify-content:center}
 .bcv{display:flex;gap:6px;margin:2px 8px 8px}.bcv span{flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 4px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#475569;cursor:pointer;line-height:1.2;white-space:nowrap}.bcv span.on{background:#0f4c75;border-color:#0f4c75;color:#fff}
 nav#tabs .tg.sub{margin:4px 0 6px}nav#tabs .tg.sub .tgh{background:#e8f1f8!important;color:#0f4c75!important;font-size:12.5px;padding:6px 10px}nav#tabs .tg.sub .tgb{border-color:#c5dcee!important;margin-left:10px}
 .hmpr{padding:6px 12px;margin:0 0 8px}.hmpt{margin-bottom:4px;font-size:14px}.hmbar{height:8px}.hmnote{padding:8px 14px;margin:8px 0 0}.hmnt{font-size:14px}
@@ -1021,7 +1021,7 @@ function drawHome(){
       else if(cv==='TP'&&me.tt==='Chờ LĐ phê duyệt')T('u','🔔','Có 1 báo cáo đợi Lãnh đạo phòng phê duyệt','Kế toán trưởng đã trình – BC 1953 kỳ tháng '+esc(wf.ky),'Xem &amp; phê duyệt','tq');
       else if(me.tt==='Bị trả lại')T('r','↩','BC 1953 – Kỳ tháng '+esc(wf.ky)+' bị trả lại','Lý do: '+esc(me.lyDo||'')+' – sửa số liệu rồi gửi lại',cv==='LAP'||!cv?'Sửa báo cáo':'', 'b01');
       else if(me.tt==='Chưa gửi')T('u','📝','BC 1953 – Kỳ tháng '+esc(wf.ky)+' chưa gửi',cv==='KTT'||cv==='TP'?'Người nhập chưa trình – bạn chưa cần xử lý':'Hoàn thiện số liệu 4 biểu rồi trình duyệt',cv==='LAP'||!cv?'Nhập số liệu':'Xem biểu','b01');
-      else tasks.push('<div class="hint hmnone" style="margin:4px 2px 0">✓ Không có việc nào cần xử lý.</div>');
+      else{}
     }else if(wf){
       var cho=0,chua=0,late=0;L.forEach(function(x){if(x.tt==='Đã gửi')cho++;if(['Chưa gửi','Bị trả lại'].indexOf(x.tt)>=0)chua++;if(x.cham||x.quaHan)late++});
       if(cv==='TTH'){var pd=L.filter(function(x){return x.tt==='Đã trình lãnh đạo phòng'}).length;if(pd)T('u','🔔',pd+' báo cáo chờ Lãnh đạo phòng phê duyệt','Chuyên viên tổng hợp đã trình – BC 1953 kỳ tháng '+esc(wf.ky),'Phê duyệt','qt')}
@@ -1036,7 +1036,7 @@ function drawHome(){
      th=hr<11?['m','🌅']:(hr<13?['t','☀️']:(hr<18?['c','🌤️']:['o','🌙'])),
      msg0=tdiep();
     setGreet();var h='<div class="hm'+(S.vt==='TH'?' th':'')+'">'+
-      '<div class="hmc"><div class="hml">'+han+'<div class="hms">📌 Việc cần làm'+(S.vt==='TH'?' <button type="button" class="hmtg" id="hmTg"></button>':'')+'</div><div class="hmt'+(S.vt==='TH'&&!S.hmOpen?' hmcol':'')+'" id="hmT">'+tasks.join('')+'</div>'+
+      '<div class="hmc"><div class="hml">'+han+'<div class="hms">📌 Việc cần làm'+(pg&&!tasks.length?' <small>– hiện không có việc nào cần xử lý</small>':'')+(S.vt==='TH'?' <button type="button" class="hmtg" id="hmTg"></button>':'')+'</div><div class="hmt'+(S.vt==='TH'&&!S.hmOpen?' hmcol':'')+(pg&&!tasks.length?' hmnil':'')+'" id="hmT">'+tasks.join('')+'</div>'+
       '<div class="hms hmsb">🗂 Danh mục dùng chung <small>– làm trước, báo cáo sẽ khớp ngay từ đầu</small></div><div id="hmPr"></div><div class="hmg g1">'+
       tl('👤','Cán bộ chuyên quản','Khai báo cán bộ phụ trách của phòng',{tab:'cbq',k:1})+
       tl('🏢','Danh mục chủ đầu tư','Chủ đầu tư lớn và đơn vị trực thuộc',{tab:'cdt',k:2})+
