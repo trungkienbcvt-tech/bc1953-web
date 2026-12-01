@@ -1171,22 +1171,33 @@ function btKey(x){return [x.a||'',x.b||'',x.c||''].join('|')}
 function btGc(d,x){if(x.k==='tot')return '<td class="gn"></td>';return (d.sua==='TH'||(d.sua==='PGD'&&x.c&&x.c===d.pgd&&x.k==='row'))?'<td class="gn"><input type="text" class="gc btgc" data-bk="'+esc(btKey(x))+'" maxlength="300" value="'+esc(x.gc||'')+'" placeholder="Ghi chú..." autocomplete="off"></td>':'<td class="gn">'+esc(x.gc||'')+'</td>'}
 function btGcBind(){var tb=$('btTb');if(!tb)return;tb.onchange=function(e){var i=e.target;if(!i||!i.classList.contains('btgc'))return;var k=i.getAttribute('data-bk'),v=i.value;run('btGhiChu',S.token,S.ky,k,v).then(function(){(S.bt.rows||[]).forEach(function(x){if(btKey(x)===k)x.gc=v.replace(/\s+/g,' ').trim()});i.style.background='#e8f7ec';setTimeout(function(){i.style.background=''},900)}).catch(function(er){toast(msg(er),6000)})}}
 function btBody(d){var f=S.btF||'all',q=(S.btQ||'').toLowerCase().trim(),full=!!d.co,h='',nc=3+(full?2:0);
-  var cur=null,lastKh=null,rows=[];
-  d.rows.forEach(function(x){
-    if(f!=='all'&&x.k==='khoi'){cur=x;return}
-    var ok=(function(){
-      if(f!=='all'){if(x.k!=='row'||x.n==null)return false;
-        if(f==='lech'&&x.ttl==='khop')return false;if(f==='khop'&&x.ttl!=='khop')return false;if(f==='thap'&&x.ttl!=='thap')return false;if(f==='cao'&&x.ttl!=='cao')return false}
-      if(q){if(x.k!=='row')return false;if(((x.ten||x.b)+' '+x.c).toLowerCase().indexOf(q)<0)return false}
-      return true})();
-    if(!ok)return;
-    if(f!=='all'&&cur&&cur!==lastKh){rows.push({k:'khoih',a:cur.a,b:cur.b});lastKh=cur}   // lọc: vẫn giữ đề mục Khối tỉnh / Khối xã, phường
-    rows.push(x)});
+  var ok=function(x){
+    if(f!=='all'){if(x.k!=='row'||x.n==null)return false;
+      if(f==='lech'&&x.ttl==='khop')return false;if(f==='khop'&&x.ttl!=='khop')return false;if(f==='thap'&&x.ttl!=='thap')return false;if(f==='cao'&&x.ttl!=='cao')return false}
+    if(q){if(x.k!=='row')return false;if(((x.ten||x.b)+' '+x.c).toLowerCase().indexOf(q)<0)return false}
+    return true};
+  var rows=[];
+  if(f==='all'){d.rows.forEach(function(x){if(ok(x))rows.push({k:'r',x:x})})}
+  else{   // đang lọc: giữ đề mục khối, tên chủ đầu tư lớn đậm đánh số 1, 2, 3; dòng dưới 1.1, 1.2 ...
+    var cur=null,lastKh=null,nTop=0,nSub=0,nhom={},gDa=null;
+    d.rows.forEach(function(x){
+      if(x.k==='khoi'){cur=x;nTop=0;nhom={};gDa=null;return}
+      if(x.k==='nhom'){nhom[x.lv]=x;return}
+      if(!ok(x))return;
+      if(cur&&cur!==lastKh){rows.push({k:'kh',x:cur});lastKh=cur}
+      var g=x.lv>=2?nhom[x.lv-1]:null;
+      if(g){if(gDa!==g){gDa=g;nTop++;nSub=0;rows.push({k:'gh',x:g,num:String(nTop)})}rows.push({k:'kid',x:x,num:nTop+'.'+(++nSub)})}
+      else{gDa=null;rows.push({k:'solo',x:x,num:String(++nTop)})}})}
   if(!rows.length)return '<tr><td colspan="'+nc+'" style="text-align:center;padding:22px;color:var(--mut)">'+(f==='all'?'Không có dòng nào.':'✓ Không có dòng nào thuộc nhóm này.')+'</td></tr>';
-  rows.forEach(function(x){if(x.k==='khoih'){h+='<tr class="bt-k bt-kh"><td class="bt-a">'+esc(x.a)+'</td><td colspan="'+(nc-1)+'">'+esc(x.b)+'</td></tr>';return}var leaf=f!=='all'||q,nm=leaf&&x.ten&&x.b==='Giao dịch tại'?x.ten+' <small>· giao dịch tại '+esc(x.c)+'</small>':esc(x.ten&&leaf?x.ten:x.b),cl=x.k==='tot'?'bt-t':(x.k==='khoi'?'bt-k':(x.k==='nhom'?'bt-i':(x.st==='sub'?'bt-s':(x.st==='ind'?'bt-i':''))));
-    h+='<tr class="'+cl+'"><td class="bt-a">'+esc(x.a)+'</td><td style="padding-left:'+(leaf?10:8+Math.max(x.lv-1,0)*16)+'px">'+nm+(!leaf&&x.c&&d.full?'<br><small>'+esc(x.c)+'</small>':(leaf&&x.b!=='Giao dịch tại'&&x.c?' <small>· '+esc(x.c)+'</small>':''))+'</td>'+
-      '<td class="v">'+fmt(r2(x.lk))+'</td>'+
-      (full?(x.n!=null?'<td class="v">'+fmt(r2(x.tlk))+'</td><td>'+btD(x.ttl,x.dlk)+'</td>':'<td colspan="2"></td>'):'')+btGc(d,x)+'</tr>'});
+  var vals=function(x){return '<td class="v">'+fmt(r2(x.lk))+'</td>'+(full?(x.n!=null?'<td class="v">'+fmt(r2(x.tlk))+'</td><td>'+btD(x.ttl,x.dlk)+'</td>':'<td colspan="2"></td>'):'')};
+  rows.forEach(function(w){var x=w.x;
+    if(w.k==='kh'){h+='<tr class="bt-k bt-kh"><td class="bt-a">'+esc(x.a)+'</td><td colspan="'+(nc-1)+'">'+esc(x.b)+'</td></tr>';return}
+    if(w.k==='gh'){h+='<tr class="bt-i"><td class="bt-a">'+w.num+'</td><td style="padding-left:10px">'+esc(x.b)+'</td>'+vals(x)+btGc(d,x)+'</tr>';return}
+    if(w.k==='kid'){var nm=x.b==='Giao dịch tại'?'Giao dịch tại '+esc(x.c):esc(x.ten||x.b)+(x.c?' <small>· '+esc(x.c)+'</small>':'');
+      h+='<tr class="bt-s"><td class="bt-a">'+w.num+'</td><td>'+nm+'</td>'+vals(x)+btGc(d,x)+'</tr>';return}
+    if(w.k==='solo'){h+='<tr class="bt-i"><td class="bt-a">'+w.num+'</td><td style="padding-left:10px">'+esc(x.ten||x.b)+(x.c?' <small>· '+esc(x.c)+'</small>':'')+'</td>'+vals(x)+btGc(d,x)+'</tr>';return}
+    var leaf=!!q,nm2=leaf&&x.ten&&x.b==='Giao dịch tại'?x.ten+' <small>· giao dịch tại '+esc(x.c)+'</small>':esc(x.ten&&leaf?x.ten:x.b),cl=x.k==='tot'?'bt-t':(x.k==='khoi'?'bt-k':(x.k==='nhom'?'bt-i':(x.st==='sub'?'bt-s':(x.st==='ind'?'bt-i':''))));
+    h+='<tr class="'+cl+'"><td class="bt-a">'+esc(x.a)+'</td><td style="padding-left:'+(leaf?10:8+Math.max(x.lv-1,0)*16)+'px">'+nm2+(!leaf&&x.c&&d.full?'<br><small>'+esc(x.c)+'</small>':(leaf&&x.b!=='Giao dịch tại'&&x.c?' <small>· '+esc(x.c)+'</small>':''))+'</td>'+vals(x)+btGc(d,x)+'</tr>'});
   return h}
 function btCard(){var d=S.bt&&S.wf&&S.bt.ky===S.wf.ky?S.bt:null,full=btFull(),f=S.btF||'all';
   var h='<div class="card btc"><div class="tb1"><div class="tb1l"><div class="hd1"><b>Đối chiếu THBC:</b> so lũy kế trên hệ thống với file THBC. Cột Chênh lệch ghi <b>Khớp</b> hoặc số chênh (hệ thống − THBC).'+(!full?' Chỉ hiện phần của đơn vị bạn.':'')+'</div></div><div class="tb1r">'+expBar('bt')+
