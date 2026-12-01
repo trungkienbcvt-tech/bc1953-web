@@ -39,6 +39,16 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
     assert.strictEqual(tb(m2[k]),tb(base[k]),'tổng và tổng khối không đổi: '+k);
   }
   assert.strictEqual(m2.full.rows.length,base.full.rows.length+2,'thêm đúng 1 dòng nhóm và 1 dòng giao dịch tại');
+  // Cảnh báo lệch khi trình báo cáo phải thống nhất với màn hình Đối chiếu THBC (đơn vị trực thuộc gộp vào xã), không báo từng đơn vị trực thuộc
+  { DM.splice(0,DM.length,...arr.map((o)=>o));
+    const ky=(await BT.bieuTong(tokTh,'')).ky0, TB=require('../lib/thbc'), D=require('../lib/db')();
+    await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]);
+    await D.q('INSERT INTO thbc_cdt (ky,khoa,ten,pgd,lk,th) VALUES ($1,$2,$3,$4,$5,$6)',[ky,BT.chuan('Phòng Kinh tế xã Thượng Lâm')+'|Phòng giao dịch 19','Phòng Kinh tế xã Thượng Lâm','Phòng giao dịch 19',777,null]);
+    for (const g of ['Phòng giao dịch 19',null]) { const tk=g?pg[g]:tokTh, r=await BT.bieuTong(tk,''), cb=await TB.canhBao(tk,'');
+      const want=r.rows.filter((x)=>x.k==='row'&&x.n!=null&&x.ttl&&x.ttl!=='khop').map((x)=>(x.ten||x.b)+'|'+x.c).sort(), got=cb.ds.map((x)=>x.ten+'|'+x.pgd).sort();
+      assert.deepStrictEqual(got,want,'cảnh báo lệch khác màn hình đối chiếu: '+(g||'toàn tỉnh')); assert(!got.some((x)=>/^Phòng Kinh tế xã Thượng Lâm\|/.test(x)),'không báo riêng đơn vị trực thuộc'); }
+    await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]);
+    DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o)))); }
   // Thêm phòng giao dịch vào nhóm có sẵn: STT tiếp theo (22.1, 22.2 → 22.3), không để trống
   DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o))));
   const arr3=DD.xay([['8','Khối tỉnh','Trung tâm Phát triển quỹ đất tỉnh Tuyên Quang','','',false,3,{'Phòng Nghiệp vụ 2':3}]],BT);
