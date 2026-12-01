@@ -1144,7 +1144,7 @@ function cbWarn(){var d=S.bt;if(!d||!d.co)return '';var l=btLech(d);return l.n?'
 function drawPgd(wf,t){
   var x=wf.list[0],p=t.list[0],ids=['b01','b02','b03a','b03b'],h='',tra=x.tt==='Bị trả lại',chua=x.tt==='Chưa gửi'||tra,nv=S.info.donvi==='Phòng Nghiệp vụ 2';
   var mid='<div class="stl">'+chip(x.tt)+' '+flags(x)+(x.soGui>1?'<span class="flag">Báo cáo thay thế · gửi lần '+x.soGui+'</span>':'')+'</div>'+
-    '<div class="hint" style="margin:6px 0 8px;white-space:nowrap;overflow-x:auto">'+(x.gui&&!chua?'Đã gửi lúc <b>'+x.gui+'</b>':'')+(x.nhan?' · Tiếp nhận <b>'+x.nhan+'</b> ('+esc(x.nguoiNhan)+')':'')+(x.nop?' · Nộp TH <b>'+x.nop+'</b>':'')+''+'</div>'+
+    '<div class="hint" style="margin:6px 0 8px">'+(x.nhan?'Tiếp nhận lúc <b>'+x.nhan+'</b> · '+esc(x.nguoiNhan):(x.gui&&!chua?'Đã gửi lúc <b>'+x.gui+'</b>':''))+(x.nop?' · Nộp TH <b>'+x.nop+'</b>':'')+''+'</div>'+
     ((x.tt==='Chờ KTT duyệt'&&x.lyDo)?'<div class="rsn"><b>Lãnh đạo phòng trả lại:</b> '+esc(x.lyDo)+' <small>('+esc(x.nguoiTra)+', '+x.tra+')</small> · Kế toán trưởng xem xét rồi trình lại, hoặc bấm <b>Trả lại người lập sửa</b>.</div>':'')+
     (tra?'<div class="rsn"><b>Lý do trả:</b> '+esc(x.lyDo)+' <small>('+esc(x.nguoiTra)+', '+x.tra+')</small> · Sửa số liệu rồi bấm Gửi lại.</div>':'')+
     (x.thiDiem?pilotBtns(x):'')+(!x.thiDiem&&chua?'<button class="pri" id="bGui" style="padding:10px 20px;font-weight:600">📤 '+(tra?'Gửi lại báo cáo':'Gửi báo cáo')+'</button>':'')+
