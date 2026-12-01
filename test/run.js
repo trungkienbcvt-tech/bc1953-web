@@ -134,7 +134,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
   {
     const BT = require('../lib/bieutong'), r = await BT.bieuTong(th, ''), tot = r.rows.find((x) => x.k === 'tot');
     { const rx = await BT.bieuTong(th, '', 'Phòng giao dịch 20'); assert.strictEqual(rx.full, false); assert(rx.rows.filter((x) => x.k === 'row').every((x) => x.c === 'Phòng giao dịch 20'), 'THBC lọc theo phòng'); const rt = await BT.bieuTong(th, '', '*'); assert.strictEqual(rt.full, true); const tx = await require('../lib/tinhtrang').tinh(th, '', 'Phòng giao dịch 20'); assert.strictEqual(tx.full, false); }
-    { const l1 = r.rows.find((x) => x.k === 'row'); await BT.btGhiChu(th, '', BT.gcKey(l1), 'Lệch do chờ số THBC'); assert.strictEqual((await BT.bieuTong(th, '')).rows.find((x) => BT.gcKey(x) === BT.gcKey(l1)).gc, 'Lệch do chờ số THBC', 'ghi chú đối chiếu được lưu'); await assert.rejects(() => BT.btGhiChu(p20, '', BT.gcKey(l1), 'x'), /người nhập/); const lap20 = await lg('PGD20 - Người lập biểu').catch(() => null); if (lap20) { const rr = (await BT.bieuTong(lap20, '')).rows.find((x) => x.k === 'row'); if (rr) { await BT.btGhiChu(lap20, '', BT.gcKey(rr), 'ghi chú phòng'); await BT.btGhiChu(lap20, '', BT.gcKey(rr), ''); } await assert.rejects(() => BT.btGhiChu(lap20, '', BT.gcKey(l1.c === 'Phòng giao dịch 20' ? Object.assign({}, l1, { c: 'Phòng giao dịch 5' }) : l1), 'x'), /người nhập/); } await BT.btGhiChu(th, '', BT.gcKey(l1), ''); }
+    { const l1 = r.rows.find((x) => x.k === 'row'); await assert.rejects(() => BT.btGhiChu(th, '', BT.gcKey(l1), 'x'), /biểu chi tiết/); }   // không nhập tay ghi chú ở Đối chiếu nữa
     assert.strictEqual(r.soThua, 0, 'mọi dòng web đều khớp danh mục'); assert.strictEqual(r.rows.filter((x) => x.k === 'row').length, 195);
     const tp = await L.tongHop(th), s4 = tp.list.reduce((a, p) => a + Object.values(p.b).reduce((z, b) => z + b.luyke, 0), 0), t4 = tp.list.reduce((a, p) => a + Object.values(p.b).reduce((z, b) => z + b.thang, 0), 0);
     assert(Math.abs(tot.lk - s4) < 0.01 && Math.abs(tot.th - t4) < 0.01, 'tổng biểu tổng = tổng 4 biểu con');
@@ -155,13 +155,14 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     const cb = await TB.canhBao(th, ''); assert(cb.co && cb.ds.length > 0 && cb.ds[0].nhap !== undefined);
     const cp = await TB.canhBao(p20, ''); assert(cp.ds.every((x) => x.pgd === 'Phòng giao dịch 20' && x.nhap === undefined && x.thbc === undefined), 'PGD chỉ thấy phần mình, không thấy số THBC');
     assert((await X.xuatBieuTong(th, 'xlsx', '')).b64.length > 1000);
-    // PGD 21 trình báo cáo: lệch THBC → chỉ cảnh báo khi chưa có ghi chú giải trình ở Đối chiếu THBC (không bắt buộc nhập thêm lý do)
+    // PGD 21 trình báo cáo: lệch THBC → bắt buộc có ghi chú giải trình ở cột GHI CHÚ của biểu chi tiết (Đối chiếu tự hiện lại)
     const lap21 = await lg('PGD21 - Người lập biểu'); { const dd = await L.layDuLieu(lap21), rr = dd.sheets[0].rows[0]; const o = await L.luu(lap21, [{ id: 'b01', r: rr.r, c: 5, v: String(rr.v[1] + 987654) }]); assert(!o.loi.length); } await dienTT(lap21);
     { const c21 = await TB.canhBao(lap21, ''); assert(c21.ds.length >= 1 && c21.ds.every((x) => x.gc === ''), 'chưa có ghi chú giải trình');
-      const bt21 = await BT.bieuTong(lap21, ''), dong = bt21.rows.find((x) => x.k === 'row' && x.ttl && x.ttl !== 'khop' && x.ten);
-      await BT.btGhiChu(lap21, '', BT.gcKey(dong), 'chứng từ hạch toán tháng sau'); const c22 = await TB.canhBao(lap21, ''); assert(c22.ds.some((x) => x.gc === 'chứng từ hạch toán tháng sau'), 'ghi chú giải trình được nhận diện'); }
-    await L.duyet(lap21, 'lap_trinh', '', ''); const d21 = await L.layDuLieu(lap21), gt = d21.sheets[0].rows.map((r) => r.v[r.v.length - 1]).filter((v) => /Chênh lệch so với THBC: chứng từ/.test(v));
-    assert(gt.length >= 1, 'ghi chú tự sinh từ lý do chênh lệch');
+      await assert.rejects(() => L.duyet(lap21, 'lap_trinh', '', ''), /chưa có ghi chú giải trình/);
+      const dd2 = await L.layDuLieu(lap21), sh = dd2.sheets[0], gi = sh.cols.findIndex((x) => x.t === 'g'), rr2 = sh.rows[0];
+      const ch = { id: 'b01', r: rr2.r, c: sh.cols[gi].c, v: 'chứng từ hạch toán tháng sau' }; const o2 = await L.luu(lap21, [ch]); assert(!o2.loi.length);
+      const c22 = await TB.canhBao(lap21, ''); assert(c22.ds.some((x) => x.gc === 'chứng từ hạch toán tháng sau'), 'ghi chú ở biểu chi tiết hiện ở Đối chiếu'); }
+    await L.duyet(lap21, 'lap_trinh', '', '');
     await L.duyet(lap21, 'lap_rut', '', '');
     const x2 = await TB.xoa(th); assert.strictEqual(x2.co, false);
   }

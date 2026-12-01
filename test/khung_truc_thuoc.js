@@ -69,8 +69,7 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
     await D.q('INSERT INTO cells (ky,bid,r,c,n,t) VALUES ($1,$2,$3,$4,NULL,$5) ON CONFLICT (ky,bid,r,c) DO UPDATE SET t=excluded.t, n=NULL',[c.ky,'b01',z.d.r,11,'Ghi thử biểu 01']);
     const gcOf=async()=>(await BT.bieuTong(pg[G],'')).rows.find((x)=>x.k==='row'&&x.c===G&&x.ten===x0.ten).gc;
     assert.strictEqual(await gcOf(),'Ghi thử biểu 01','ghi chú ở biểu chi tiết phải hiện ở Đối chiếu');
-    await BT.btGhiChu(pg[G],'',BT.gcKey(x0),'Ghi chú tại đối chiếu'); assert.strictEqual(await gcOf(),'Ghi chú tại đối chiếu');
-    await BT.btGhiChu(pg[G],'',BT.gcKey(x0),''); assert.strictEqual(await gcOf(),'Ghi thử biểu 01');
+    await assert.rejects(()=>BT.btGhiChu(pg[G],'',BT.gcKey(x0),'x'),/biểu chi tiết/);
     await D.q('DELETE FROM cells WHERE ky=$1 AND bid=$2 AND r=$3 AND c=$4',[c.ky,'b01',z.d.r,11]); }
   // Thêm phòng giao dịch vào nhóm có sẵn: STT tiếp theo (22.1, 22.2 → 22.3), không để trống
   DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o))));
