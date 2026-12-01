@@ -29,5 +29,15 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
     mb.forEach((s,key)=>{ if(!ma.has(key)){console.log(k,'DÒNG MỚI',key);} });
     console.log(k,'dòng trước',a.length,'sau',b.length,'khác',diff); bad+=diff;
   }
+  // Chủ đầu tư đang 1 dòng nay giao dịch thêm ở phòng khác (vd. Sở Tài chính: Nghiệp vụ 2 + PGD20): thành nhóm, tổng không đổi
+  DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o))));
+  const arr2=DD.xay([['9','Khối tỉnh','Sở Tài chính tỉnh Tuyên Quang','','',false,4,{'Phòng giao dịch số 20':1,'Phòng Nghiệp vụ 2':3}]],BT); DM.splice(0,DM.length,...arr2);
+  const g=arr2.findIndex((o)=>o.kids&&/Sở Tài chính/.test(o.b)); assert(g>=0,'Sở Tài chính thành nhóm'); assert.deepStrictEqual([arr2[g+1].b,arr2[g+1].c,arr2[g+2].b,arr2[g+2].c],['Giao dịch tại','Phòng Nghiệp vụ 2','Giao dịch tại','Phòng giao dịch 20']); assert.strictEqual(arr2[g+1].a,arr2[g].a+'.1'); assert.strictEqual(arr2[g+2].a,arr2[g].a+'.2');
+  const m2=await run();
+  for(const k of ['full','Phòng giao dịch 19','Phòng giao dịch 20','Phòng giao dịch 23']){
+    const tb=(r)=>r.rows.filter((x)=>x.k==='tot'||x.k==='khoi').map((x)=>x.b+'¦'+Math.round((x.lk||0)*1000)+'¦'+Math.round((x.tlk||0)*1000)).join('|');
+    assert.strictEqual(tb(m2[k]),tb(base[k]),'tổng và tổng khối không đổi: '+k);
+  }
+  assert.strictEqual(m2.full.rows.length,base.full.rows.length+2,'thêm đúng 1 dòng nhóm và 1 dòng giao dịch tại');
   assert.strictEqual(bad,0,'thêm dòng trực thuộc làm lệch biểu'); console.log('Kiểm thử khung trực thuộc đạt.');
 })().catch(e=>{console.error(e);process.exit(1)});
