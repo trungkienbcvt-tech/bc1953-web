@@ -956,7 +956,8 @@ var COL={dg:'#16a34a',cham:'#f59e0b',chua:'#dc2626',trong:'#cbd3e1'};
 function barH(x){var n=x.n||1;return '<div class="bar" title="Đã gửi '+x.dg+' · Chậm '+x.cham+' · Chưa gửi '+x.chua+' · Chưa chọn '+x.trong+'">'+['dg','cham','chua','trong'].map(function(k){return '<i style="width:'+(x[k]*100/n)+'%;background:'+COL[k]+'"></i>'}).join('')+'</div>'}
 function legend(){return '<div class="lg1"><span><i class="dot" style="background:'+COL.dg+'"></i>Đã gửi</span><span><i class="dot" style="background:'+COL.cham+'"></i>Gửi chậm</span><span><i class="dot" style="background:'+COL.chua+'"></i>Chưa gửi</span><span><i class="dot" style="background:'+COL.trong+'"></i>Chưa chọn tình trạng</span></div>'}
 function cnts(x){var L=[['dg','Đã gửi'],['cham','Chậm'],['chua','Chưa gửi'],['trong','Chưa chọn']];return '<div class="cn">'+L.map(function(l){return '<span><i class="dot" style="background:'+COL[l[0]]+'"></i>'+l[1]+' <b>'+x[l[0]]+'</b></span>'}).join('')+'</div>'}
-function chip(t){return '<span class="st s'+(STC[t]||0)+'">'+esc(t)+'</span>'}
+function ttHien(t){return t==='Tổng hợp đã tiếp nhận'?'Phòng Nghiệp vụ 2 đã tiếp nhận':t}
+function chip(t){return '<span class="st s'+(STC[t]||0)+'">'+esc(ttHien(t))+'</span>'}
 function flags(x){var h='';
   if(x.cham)h+='<span class="flag r">Gửi chậm'+(x.tre?' '+esc(x.tre):'')+'</span>';
   if(x.quaHan)h+='<span class="flag r">Quá hạn chưa gửi</span>';
@@ -1019,7 +1020,7 @@ function drawHome(){
       else if(cv==='TP'&&me.tt==='Chờ LĐ phê duyệt')T('u','🔔','Có 1 báo cáo đợi Lãnh đạo phòng phê duyệt','Kế toán trưởng đã trình – BC 1953 kỳ tháng '+esc(wf.ky),'Xem &amp; phê duyệt','tq');
       else if(me.tt==='Bị trả lại')T('r','↩','BC 1953 – Kỳ tháng '+esc(wf.ky)+' bị trả lại','Lý do: '+esc(me.lyDo||'')+' – sửa số liệu rồi gửi lại',cv==='LAP'||!cv?'Sửa báo cáo':'', 'b01');
       else if(me.tt==='Chưa gửi')T('u','📝','BC 1953 – Kỳ tháng '+esc(wf.ky)+' chưa gửi',cv==='KTT'||cv==='TP'?'Người nhập chưa trình – bạn chưa cần xử lý':'Hoàn thiện số liệu 4 biểu rồi trình duyệt',cv==='LAP'||!cv?'Nhập số liệu':'Xem biểu','b01');
-      else T('g','✓','BC 1953 – Kỳ tháng '+esc(wf.ky)+': '+esc(me.tt),'Không có việc nào đang chờ bạn xử lý','Tổng quan','tq');
+      else T('g','✓','BC 1953 – Kỳ tháng '+esc(wf.ky)+': '+esc(ttHien(me.tt)),'Không có việc nào đang chờ bạn xử lý','Tổng quan','tq');
     }else if(wf){
       var cho=0,chua=0,late=0;L.forEach(function(x){if(x.tt==='Đã gửi')cho++;if(['Chưa gửi','Bị trả lại'].indexOf(x.tt)>=0)chua++;if(x.cham||x.quaHan)late++});
       if(cv==='TTH'){var pd=L.filter(function(x){return x.tt==='Đã trình lãnh đạo phòng'}).length;if(pd)T('u','🔔',pd+' báo cáo chờ Lãnh đạo phòng phê duyệt','Chuyên viên tổng hợp đã trình – BC 1953 kỳ tháng '+esc(wf.ky),'Phê duyệt','qt')}
@@ -1143,7 +1144,7 @@ function cbWarn(){var d=S.bt;if(!d||!d.co)return '';var l=btLech(d);return l.n?'
 function drawPgd(wf,t){
   var x=wf.list[0],p=t.list[0],ids=['b01','b02','b03a','b03b'],h='',tra=x.tt==='Bị trả lại',chua=x.tt==='Chưa gửi'||tra,nv=S.info.donvi==='Phòng Nghiệp vụ 2';
   var mid='<div class="stl">'+chip(x.tt)+' '+flags(x)+(x.soGui>1?'<span class="flag">Báo cáo thay thế · gửi lần '+x.soGui+'</span>':'')+'</div>'+
-    '<div class="hint" style="margin:6px 0 8px">'+(x.gui&&!chua?'Đã gửi lúc <b>'+x.gui+'</b>':'')+(x.nhan?' · Tiếp nhận <b>'+x.nhan+'</b> ('+esc(x.nguoiNhan)+')':'')+(x.nop?' · Nộp TH <b>'+x.nop+'</b>':'')+''+'</div>'+
+    '<div class="hint" style="margin:6px 0 8px">'+(x.gui&&!chua?'Đã gửi lúc <b>'+x.gui+'</b>':'')+(x.nhan?' · Phòng Nghiệp vụ 2 đã tiếp nhận <b>'+x.nhan+'</b>':'')+(x.nop?' · Nộp TH <b>'+x.nop+'</b>':'')+''+'</div>'+
     ((x.tt==='Chờ KTT duyệt'&&x.lyDo)?'<div class="rsn"><b>Lãnh đạo phòng trả lại:</b> '+esc(x.lyDo)+' <small>('+esc(x.nguoiTra)+', '+x.tra+')</small> · Kế toán trưởng xem xét rồi trình lại, hoặc bấm <b>Trả lại người lập sửa</b>.</div>':'')+
     (tra?'<div class="rsn"><b>Lý do trả:</b> '+esc(x.lyDo)+' <small>('+esc(x.nguoiTra)+', '+x.tra+')</small> · Sửa số liệu rồi bấm Gửi lại.</div>':'')+
     (x.thiDiem?pilotBtns(x):'')+(!x.thiDiem&&chua?'<button class="pri" id="bGui" style="padding:10px 20px;font-weight:600">📤 '+(tra?'Gửi lại báo cáo':'Gửi báo cáo')+'</button>':'')+
@@ -1354,7 +1355,7 @@ function drawTable(id){
   var b=S.data.sheets.filter(function(x){return x.id===id})[0],m=$('main'),ro=!canEdit(),NC=b.cols.length+2;
   if(!b.rows.length&&!(b.secs&&b.secs.length)){m.innerHTML='<p class="hint">'+esc(S.data.pgd)+' không có chủ đầu tư nào trong biểu này.</p>';return}
   if((S.vt==='PGD'&&S.info&&(S.info.cv==='TP'||S.info.cv==='KTT'))||(S.vt==='TH'&&S.info&&S.info.cv==='TTH')){drawTpBieu(id,b);return}
-  var depth=b.cols[0].lv.length,note=(S.data.kyCu?'<b style="color:#9a5b00">Kỳ '+esc(S.data.ky)+' đã đóng, chỉ xem.</b> ':'')+(ro&&S.vt==='PGD'&&!S.data.kyCu?'<b style="color:#b45309">Báo cáo đang ở trạng thái "'+esc(S.data.tt)+'" nên không sửa được.</b>':'');
+  var depth=b.cols[0].lv.length,note=(S.data.kyCu?'<b style="color:#9a5b00">Kỳ '+esc(S.data.ky)+' đã đóng, chỉ xem.</b> ':'')+(ro&&S.vt==='PGD'&&!S.data.kyCu?'<b style="color:#b45309">Báo cáo đang ở trạng thái "'+esc(ttHien(S.data.tt))+'" nên không sửa được.</b>':'');
   var h='<div class="tb1"><div class="tb1l">'+(note?'<p class="hint" style="margin:0 0 6px">'+note+'</p>':'')+(canEdit()?'<div class="hd1">'+HDAN+'</div>':'')+'</div><div class="tb1r">'+expBar('bieu',id)+(canEdit()?'<button id="kpsBtn" class="mini" title="Các dòng chưa có số liệu và chưa chọn tình trạng sẽ được đặt là Không phát sinh">Đặt "Không phát sinh" cho dòng chưa có số liệu</button>':'')+'</div></div>'+
     '<div class="ttl">'+(b.tieuDe||[]).map(function(t,i){return i?'<span>'+esc(t)+'</span>':'<b>'+esc(t)+'</b>'}).join('')+'</div><div class="dvr">Đơn vị: Triệu đồng</div><div id="dcBox"></div><div class="wrap"><table><thead>';
   for(var i=0;i<depth;i++){
@@ -1406,10 +1407,10 @@ function drawTpBieu(id,b){
   var bd=S.bt&&S.wf&&S.bt.ky===S.wf.ky?S.bt:null;
   if(((S.vt==='PGD'&&S.xem===S.pgd)||(S.vt==='TH'&&S.xem==='*'))&&!bd&&!S.btBusy&&S.wf){S.btBusy=1;run('bieuTong',S.token,S.ky).then(function(r){S.bt=r}).catch(function(){S.bt={err:1,rows:[],ky:S.wf.ky}}).then(function(){S.btBusy=0;if(S.tab===id)drawTable(id)})}
   if(bd&&bd.co&&((S.vt==='PGD'&&S.xem===S.pgd)||(S.vt==='TH'&&S.xem==='*')))bd.rows.forEach(function(x){if(x.k==='row'&&x.n!=null&&x.ttl&&x.ttl!=='khop')wc.lech.push((x.ten||x.b)+' ('+(x.dlk>0?'+':'−')+fmt(Math.abs(r2(x.dlk)))+')')});
-  var tt=S.data.tt||'';if(S.xem!=='*'&&['Chưa gửi','Bị trả lại','Chờ KTT duyệt','Chờ LĐ phê duyệt'].indexOf(tt)>=0)w.push('<div class="wi w1"><b>⛔ Báo cáo chưa hoàn thành</b> · '+esc(tt)+'</div>');
+  var tt=S.data.tt||'';if(S.xem!=='*'&&['Chưa gửi','Bị trả lại','Chờ KTT duyệt','Chờ LĐ phê duyệt'].indexOf(tt)>=0)w.push('<div class="wi w1"><b>⛔ Báo cáo chưa hoàn thành</b> · '+esc(ttHien(tt))+'</div>');
   [['chua','w2','✗ Chưa gửi BC','Chủ đầu tư chưa gửi BC'],['thieu','w3','○ Chưa chọn tình trạng gửi BC','Chủ đầu tư / dòng chưa chọn tình trạng gửi báo cáo (Đã gửi BC, Gửi BC chậm, Chưa gửi BC hoặc Không phát sinh)'],['lech','w4','⚖ Chênh lệch so với THBC','Chủ đầu tư có lũy kế trên hệ thống khác file THBC (hệ thống − THBC, triệu đồng)']].forEach(function(k){var a=wc[k[0]];if(a.length)w.push('<details class="wi '+k[1]+'" title="'+k[3]+'"><summary>'+k[2]+'<em><i>'+a.length+'</i></em></summary><ul>'+a.slice(0,40).map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+(a.length>40?'<li>… và '+(a.length-40)+' dòng khác</li>':'')+'</ul></details>')});
   var warn=w.length?'<div class="cvw">'+w.join('')+'</div>':'<div class="cvw good">✓ Biểu đã nhập đầy đủ, không có dòng nào chưa hoàn thiện.</div>';
-  var h='<div class="tb1"><div class="tb1l"><p class="hint" style="margin:0">'+(S.data.kyCu?'<b style="color:#9a5b00">Kỳ '+esc(S.data.ky)+' đã đóng, chỉ xem.</b> ':'')+(S.xem==='*'?'Số liệu <b>toàn tỉnh</b> (chỉ xem). ':'Trạng thái báo cáo: <b>'+esc(S.data.tt||'')+'</b>. ')+'Bản in bên dưới là biểu gửi đi; chỉ xem, không sửa số liệu.</p></div><div class="tb1r">'+expBar('bieu',id)+'</div></div>'+
+  var h='<div class="tb1"><div class="tb1l"><p class="hint" style="margin:0">'+(S.data.kyCu?'<b style="color:#9a5b00">Kỳ '+esc(S.data.ky)+' đã đóng, chỉ xem.</b> ':'')+(S.xem==='*'?'Số liệu <b>toàn tỉnh</b> (chỉ xem). ':'Trạng thái báo cáo: <b>'+esc(ttHien(S.data.tt||''))+'</b>. ')+'Bản in bên dưới là biểu gửi đi; chỉ xem, không sửa số liệu.</p></div><div class="tb1r">'+expBar('bieu',id)+'</div></div>'+
     warn+'<div class="kpt"><div class="card kpf"><div id="kpFrWait" class="hint" style="padding:20px">⏳ Đang tạo biểu...</div><iframe id="kpFrame" title="Biểu"></iframe></div></div>';
   m.innerHTML=h;bindEx();kpFit();
   var go=function(){var ng=dmyIso(($('eNgay')||{}).value||S.ngay||homNay()),f=$('kpFrame');if(!f||!ng)return;
