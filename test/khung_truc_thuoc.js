@@ -39,5 +39,11 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
     assert.strictEqual(tb(m2[k]),tb(base[k]),'tổng và tổng khối không đổi: '+k);
   }
   assert.strictEqual(m2.full.rows.length,base.full.rows.length+2,'thêm đúng 1 dòng nhóm và 1 dòng giao dịch tại');
+  // Thêm phòng giao dịch vào nhóm có sẵn: STT tiếp theo (22.1, 22.2 → 22.3), không để trống
+  DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o))));
+  const arr3=DD.xay([['8','Khối tỉnh','Trung tâm Phát triển quỹ đất tỉnh Tuyên Quang','','',false,3,{'Phòng Nghiệp vụ 2':3}]],BT);
+  const q=arr3.findIndex((o)=>o.kids&&/Trung tâm Phát triển quỹ đất tỉnh/.test(o.b)); assert(q>=0);
+  assert.deepStrictEqual(arr3.slice(q+1,q+4).map((o)=>o.a+'|'+o.c),[(arr3[q].a+'.1')+'|Phòng giao dịch 18',(arr3[q].a+'.2')+'|Phòng giao dịch 19',(arr3[q].a+'.3')+'|Phòng Nghiệp vụ 2']);
+  DM.splice(0,DM.length,...arr3);
   assert.strictEqual(bad,0,'thêm dòng trực thuộc làm lệch biểu'); console.log('Kiểm thử khung trực thuộc đạt.');
 })().catch(e=>{console.error(e);process.exit(1)});
