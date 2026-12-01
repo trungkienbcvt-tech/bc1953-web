@@ -60,7 +60,7 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
       assert(ds.length>=1); assert(Math.abs(tot.dlk-ds.reduce((a,x)=>a+x.dlk,0))<1e-6,'tổng cộng = tổng chênh các dòng lệch'); assert.notStrictEqual(tot.ttl,'khop');
       f.rows.filter((x)=>x.k==='khoi'&&x.n!=null).forEach((kh)=>assert(['khop','thap','cao'].includes(kh.ttl))); }
     await D.q('INSERT INTO kv (k,v) VALUES ($1,$2)',['bt:dscu:'+ky,JSON.stringify([G])]); assert.notStrictEqual(await tt(),'khop','PGD trong danh sách giữ dung sai cũ vẫn báo lệch khi chênh lớn');
-    await D.q('UPDATE thbc_cdt SET lk=$1 WHERE ky=$2 AND khoa=$3',[x0.lk-0.3,ky,kh]); assert.strictEqual(await tt(),'khop','chênh 0,3 nằm trong sai số làm tròn');
+    await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); await D.q('UPDATE thbc_cdt SET lk=$1 WHERE ky=$2 AND khoa=$3',[x0.lk-0.3,ky,kh]); assert.strictEqual(await tt(),'khop','chênh 0,3 nằm trong sai số làm tròn'); await D.q('UPDATE thbc_cdt SET lk=$1 WHERE ky=$2 AND khoa=$3',[x0.lk-1.4,ky,kh]); assert.strictEqual(await tt(),'khop','chênh ±1 không báo lệch'); await D.q('UPDATE thbc_cdt SET lk=$1 WHERE ky=$2 AND khoa=$3',[x0.lk-2.2,ky,kh]); assert.notStrictEqual(await tt(),'khop','chênh 2,2 phải báo lệch');
     await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]); }
   // Ghi chú nhập ở biểu chi tiết tự hiện ở Đối chiếu THBC; ghi chú nhập tay ở Đối chiếu được ưu tiên
   { const D=require('../lib/db')(), G='Phòng giao dịch 19', c=await L._.chonKy(''), all=await L._.nap(c);
