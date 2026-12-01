@@ -229,6 +229,12 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
         const d = await UP.ds(th); assert(d.tong > 100 && d.tai === true); assert(d.rows.some((x) => x.ma === chiB && x.nguon === 'Chỉ có ở B501'));
         const dp = await UP.ds(p20); assert(d.rows.length >= dp.rows.length && dp.tai === false);
         await assert.rejects(() => UP.quyet(th, [], true), /Chưa chọn/); await assert.rejects(() => UP.tai(p20, 'x.xlsx', 'AAAA'), /Chỉ Phòng NV2/);
+        {   // tải TT85: báo dự án mới phát sinh, dự án đã chọn trước đó không báo lại, tên đã khớp thì hết cảnh báo
+          const XL = require('../lib/xlsx'), moiMa = '9999991', cuMa = chiB;
+          const mk = (tenCu) => XL.write({ rows: [['Mã dự án đầu tư', '', 'Nội dung', 'Địa điểm mở TK'], [moiMa, '', 'Dự án thử mới', '2431', '', '', 5], [cuMa, '', tenCu, '2431', '', '', 5]].map((r) => r.map((v) => ({ v, s: 3 }))) }).toString('base64');
+          const t1 = await UP.tai(th, 'tt85.xlsx', mk('Tên thử một')); assert(t1.moi >= 1 && t1.moiDs.some((x) => x.ma === moiMa), 'nhận ra dự án mới'); assert.strictEqual(typeof t1.daChon, 'number');
+          const t2 = await UP.tai(th, 'tt85.xlsx', mk('Tên thử một')); assert.strictEqual(t2.moi, 0, 'tải lại cùng file không báo lại dự án đã báo');
+        }
         const kq = await UP.quyet(th, [chiB], true); assert.strictEqual(kq.them, 1); const ct = got.filter((g) => g[0] === 'cv_dm_them_moi').pop(); assert.strictEqual(ct[1].p_rows[0].m, chiB);
         M.api.goi = sv3;
       }
