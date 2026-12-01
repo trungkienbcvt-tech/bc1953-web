@@ -20,10 +20,10 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
   const gcol = d.sheets[0].cols.find((x) => x.t === 'g'); s = await L.luu(p20, [{ id: 'b01', r: r0.r, c: gcol.c, v: 'nộp trả sai mã' }]); assert(!s.loi.length && s.data.sheets[0].rows.find((r) => r.r === r0.r).v.slice(-1)[0] === 'nộp trả sai mã', 'ghi chú nhập tự do');
   await assert.rejects(() => L.guiBaoCao(p20), /quy trình/);
   await gui20(); await assert.rejects(() => L.luu(p20, [{ id: 'b01', r: r0.r, c: 5, v: '1' }]), /đã gửi/);
-  await L.duyet(th, 'th_nhan', '', '', P20); await assert.rejects(() => L.duyet(th, 'th_nhan', '', '', P20), /Không thực hiện/);
+  await assert.rejects(() => L.duyet(th, 'th_nhan', '', '', P20), /Không thực hiện/);   // gửi xong là đã được tiếp nhận
   await assert.rejects(() => L.tiepNhan(nv, P20), /trực tiếp/); await assert.rejects(() => L.nopTongHop(nv, [P20]), /trực tiếp/);
   await L.chuyenTra(th, P20, 'sai số'); await L.luu(p20, [{ id: 'b01', r: r0.r, c: 5, v: String(lk0 + 500) }]);
-  await gui20(); await L.duyet(th, 'th_nhan', '', '', P20); let t = await L.duyet(th, 'th_trinh', '', '', P20); assert.strictEqual(t.list.find((y) => y.pgd === P20).tt, 'Đã trình lãnh đạo phòng');
+  await gui20(); let t = await L.duyet(th, 'th_trinh', '', '', P20); assert.strictEqual(t.list.find((y) => y.pgd === P20).tt, 'Đã trình lãnh đạo phòng');
   for (const [f, a] of [[X.xuatBieu, [p20, 'B01', '2026-11-05', '', 'xlsx', '']], [X.xuatBieu, [p20, 'B02', '2026-11-05', '', 'pdf', '']], [X.xuatTong, [th, 'cdt', 'xlsx', '']], [X.xuatThongKe, [th, 'xlsx', '']]]) { const o = await f(...a); assert(o.b64.length > 500); }
   // ---- Tình trạng gửi BC theo danh mục CĐT ----
   {
@@ -101,8 +101,8 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     x = (await L.duyet(ktt, 'ktt_tra', 'người lập sửa lại', '')).list[0]; assert.strictEqual(x.tt, 'Bị trả lại'); assert.strictEqual(Object.keys(x.ky).length, 0);
     await L.duyet(lap, 'lap_trinh', '', ''); await L.duyet(lap, 'lap_rut', '', ''); assert.strictEqual((await st(lap)).tt, 'Chưa gửi');
     await L.duyet(lap, 'lap_trinh', '', ''); await L.duyet(ktt, 'ktt_trinh', '', ''); x = (await L.duyet(tp, 'tp_duyet', '', '')).list[0];
-    assert.strictEqual(x.tt, 'Đã gửi', 'TP phê duyệt → gửi thẳng Tổng hợp'); assert(x.ky.LAP && x.ky.KTT && x.ky.TP); assert.strictEqual(x.soGui, 1);
-    assert.strictEqual((await st(th)).tt, 'Đã gửi', 'Tổng hợp thấy báo cáo');
+    assert.strictEqual(x.tt, 'Tổng hợp đã tiếp nhận', 'TP phê duyệt → gửi Tổng hợp, tiếp nhận luôn'); assert.strictEqual(x.nguoiNhan, 'Đ/c Hoàng Thúy Hạnh - Phòng Nghiệp vụ 2'); assert(x.ky.LAP && x.ky.KTT && x.ky.TP); assert.strictEqual(x.soGui, 1);
+    assert.strictEqual((await st(th)).tt, 'Tổng hợp đã tiếp nhận', 'Tổng hợp thấy báo cáo');
     await assert.rejects(() => L.chuyenTra(tth, P, 'x'), /chuyên viên/);
     // Tổng hợp trả lại có lý do → xóa chữ ký; sau đó làm lại
     await L.chuyenTra(th, P, 'lệch THBC'); assert.strictEqual(Object.keys((await st(lap)).ky).length, 0);
@@ -110,25 +110,24 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     // in có "(đã ký)"
     const html = Buffer.from((await X.xuatBieu(lap, 'B01', '2026-11-05', '', 'pdf', '')).b64, 'base64').toString('utf8');
     assert.strictEqual((html.match(/\(đã ký\)/g) || []).length, 3, 'đủ 3 chức danh đã ký'); assert(html.includes('Nguyễn Văn Lập') && html.includes('Trần Thị Kế') && html.includes('Lê Văn Phòng'));
-    await assert.rejects(() => L.duyet(th, 'th_trinh', '', '', P), /Không thực hiện/);       // chưa tiếp nhận
     await assert.rejects(() => L.duyet(th, 'th_nhan', '', '', 'Phòng giao dịch 18'), /Không thực hiện/);  // PGD 18 chưa gửi
     await assert.rejects(() => L.duyet(nv, 'th_nhan', '', '', P), /tổng hợp/);              // cán bộ NV2 không còn quyền
     await assert.rejects(() => L.duyet(tth, 'th_nhan', '', '', P), /chuyên viên/);
-    assert.strictEqual((await L.duyet(th, 'th_nhan', '', '', P)).list.find((y) => y.pgd === P).tt, 'Tổng hợp đã tiếp nhận');
+    assert.strictEqual((await st(th)).tt, 'Tổng hợp đã tiếp nhận');
     await assert.rejects(() => L.duyet(tth, 'th_duyet', '', '', P), /Không thực hiện/);
     assert.strictEqual((await L.duyet(th, 'th_trinh', '', '', P)).list.find((y) => y.pgd === P).tt, 'Đã trình lãnh đạo phòng');
     await assert.rejects(() => L.duyet(th, 'th_duyet', '', '', P), /Lãnh đạo phòng/);
     await assert.rejects(() => L.duyet(tth, 'th_tra', '', '', P), /lý do/);
     await L.duyet(tth, 'th_tra', 'xem lại số', '', P); assert.strictEqual((await st(th)).tt, 'Bị trả lại');
-    await L.duyet(lap, 'lap_trinh', '', ''); await L.duyet(ktt, 'ktt_trinh', '', ''); await L.duyet(tp, 'tp_duyet', '', ''); await L.duyet(th, 'th_nhan', '', '', P); await L.duyet(th, 'th_trinh', '', '', P);
+    await L.duyet(lap, 'lap_trinh', '', ''); await L.duyet(ktt, 'ktt_trinh', '', ''); await L.duyet(tp, 'tp_duyet', '', ''); await L.duyet(th, 'th_trinh', '', '', P);
     assert.strictEqual((await L.duyet(tth, 'th_duyet', '', '', P)).list.find((y) => y.pgd === P).tt, 'Trưởng phòng TH đã phê duyệt');
     // Phòng Nghiệp vụ 2: Lập biểu → Lãnh đạo phòng → Tổng hợp
     const nl = await lg('NV2 - Người lập biểu'), nt = (await L.dangNhap('NV2 - Lãnh đạo phòng', ma('Trưởng phòng Tổng hợp'))).token, NV = 'Phòng Nghiệp vụ 2', sn = async () => (await L.trangThai(th)).list.find((y) => y.pgd === NV);
     await dienTT(nl); await L.duyet(nl, 'lap_trinh', '', ''); assert.strictEqual((await sn()).tt, 'Chờ LĐ phê duyệt');
     await L.duyet(nl, 'lap_rut', '', ''); assert.strictEqual((await sn()).tt, 'Chưa gửi'); await L.duyet(nl, 'lap_trinh', '', '');
     await assert.rejects(() => L.duyet(nt, 'ktt_trinh', '', ''), /Kế toán trưởng/);
-    await L.duyet(nt, 'tp_duyet', '', ''); let xn = await sn(); assert.strictEqual(xn.tt, 'Đã gửi'); assert(xn.ky.LAP && xn.ky.TP && !xn.ky.KTT);
-    await L.duyet(th, 'th_nhan', '', '', NV); assert.strictEqual((await sn()).tt, 'Tổng hợp đã tiếp nhận');
+    await L.duyet(nt, 'tp_duyet', '', ''); let xn = await sn(); assert.strictEqual(xn.tt, 'Tổng hợp đã tiếp nhận'); assert(xn.ky.LAP && xn.ky.TP && !xn.ky.KTT);
+    assert.strictEqual((await sn()).tt, 'Tổng hợp đã tiếp nhận');
     await X.xuatBieu(lap, 'B01', '2026-11-05', '', 'xlsx', '');
   }
   // ---- Biểu tổng theo danh mục CĐT ----
