@@ -49,6 +49,15 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
       assert.deepStrictEqual(got,want,'cảnh báo lệch khác màn hình đối chiếu: '+(g||'toàn tỉnh')); assert(!got.some((x)=>/^Phòng Kinh tế xã Thượng Lâm\|/.test(x)),'không báo riêng đơn vị trực thuộc'); }
     await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]);
     DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o)))); }
+  // Quy tắc khớp: nghiêm (làm tròn bằng nhau) cho PGD chưa gửi; PGD trong danh sách 'bt:dscu' giữ dung sai ±1 triệu
+  { const ky=(await BT.bieuTong(tokTh,'')).ky0, D=require('../lib/db')(), G='Phòng giao dịch 19';
+    const r0=await BT.bieuTong(pg[G],''); const x0=r0.rows.find((x)=>x.k==='row'&&x.n>0&&x.c===G); assert(x0,'cần 1 dòng PGD19');
+    const kh=BT.chuan(x0.ten)+'|'+G;
+    await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]); await D.q('INSERT INTO thbc_cdt (ky,khoa,ten,pgd,lk,th) VALUES ($1,$2,$3,$4,$5,$6)',[ky,kh,x0.ten,G,x0.lk-0.8,null]);
+    const tt=async()=>(await BT.bieuTong(pg[G],'')).rows.find((x)=>x.k==='row'&&x.n>0&&x.c===G&&x.ten===x0.ten).ttl;
+    await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); assert.notStrictEqual(await tt(),'khop','lệch 0,8 phải báo lệch với PGD chưa gửi');
+    await D.q('INSERT INTO kv (k,v) VALUES ($1,$2)',['bt:dscu:'+ky,JSON.stringify([G])]); assert.strictEqual(await tt(),'khop','PGD đã gửi giữ dung sai cũ');
+    await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]); }
   // Thêm phòng giao dịch vào nhóm có sẵn: STT tiếp theo (22.1, 22.2 → 22.3), không để trống
   DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o))));
   const arr3=DD.xay([['8','Khối tỉnh','Trung tâm Phát triển quỹ đất tỉnh Tuyên Quang','','',false,3,{'Phòng Nghiệp vụ 2':3}]],BT);
