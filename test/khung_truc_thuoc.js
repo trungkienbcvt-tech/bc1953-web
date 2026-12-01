@@ -62,6 +62,16 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
     await D.q('INSERT INTO kv (k,v) VALUES ($1,$2)',['bt:dscu:'+ky,JSON.stringify([G])]); assert.notStrictEqual(await tt(),'khop','PGD trong danh sách giữ dung sai cũ vẫn báo lệch khi chênh lớn');
     await D.q('UPDATE thbc_cdt SET lk=$1 WHERE ky=$2 AND khoa=$3',[x0.lk-0.3,ky,kh]); assert.strictEqual(await tt(),'khop','chênh 0,3 nằm trong sai số làm tròn');
     await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]); }
+  // Ghi chú nhập ở biểu chi tiết tự hiện ở Đối chiếu THBC; ghi chú nhập tay ở Đối chiếu được ưu tiên
+  { const D=require('../lib/db')(), G='Phòng giao dịch 19', c=await L._.chonKy(''), all=await L._.nap(c);
+    const r0=await BT.bieuTong(pg[G],''), x0=r0.rows.find((x)=>x.k==='row'&&x.n>0&&x.c===G&&x.ten); assert(x0);
+    const z=all.b01.find((y)=>y.d.pgd===G&&BT.chuan(y.d.b)===BT.chuan(x0.ten)); assert(z,'cần dòng b01 của '+x0.ten);
+    await D.q('INSERT INTO cells (ky,bid,r,c,n,t) VALUES ($1,$2,$3,$4,NULL,$5) ON CONFLICT (ky,bid,r,c) DO UPDATE SET t=excluded.t, n=NULL',[c.ky,'b01',z.d.r,11,'Ghi thử biểu 01']);
+    const gcOf=async()=>(await BT.bieuTong(pg[G],'')).rows.find((x)=>x.k==='row'&&x.c===G&&x.ten===x0.ten).gc;
+    assert.strictEqual(await gcOf(),'Ghi thử biểu 01','ghi chú ở biểu chi tiết phải hiện ở Đối chiếu');
+    await BT.btGhiChu(pg[G],'',BT.gcKey(x0),'Ghi chú tại đối chiếu'); assert.strictEqual(await gcOf(),'Ghi chú tại đối chiếu');
+    await BT.btGhiChu(pg[G],'',BT.gcKey(x0),''); assert.strictEqual(await gcOf(),'Ghi thử biểu 01');
+    await D.q('DELETE FROM cells WHERE ky=$1 AND bid=$2 AND r=$3 AND c=$4',[c.ky,'b01',z.d.r,11]); }
   // Thêm phòng giao dịch vào nhóm có sẵn: STT tiếp theo (22.1, 22.2 → 22.3), không để trống
   DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o))));
   const arr3=DD.xay([['8','Khối tỉnh','Trung tâm Phát triển quỹ đất tỉnh Tuyên Quang','','',false,3,{'Phòng Nghiệp vụ 2':3}]],BT);
