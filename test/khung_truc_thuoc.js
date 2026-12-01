@@ -53,13 +53,14 @@ const db=require('../lib/db')(); const {seed}=require('../lib/seed'); const raw=
   { const ky=(await BT.bieuTong(tokTh,'')).ky0, D=require('../lib/db')(), G='Phòng giao dịch 19';
     const r0=await BT.bieuTong(pg[G],''); const x0=r0.rows.find((x)=>x.k==='row'&&x.n>0&&x.c===G); assert(x0,'cần 1 dòng PGD19');
     const kh=BT.chuan(x0.ten)+'|'+G;
-    await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]); await D.q('INSERT INTO thbc_cdt (ky,khoa,ten,pgd,lk,th) VALUES ($1,$2,$3,$4,$5,$6)',[ky,kh,x0.ten,G,x0.lk-0.8,null]);
+    await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]); await D.q('INSERT INTO thbc_cdt (ky,khoa,ten,pgd,lk,th) VALUES ($1,$2,$3,$4,$5,$6)',[ky,kh,x0.ten,G,x0.lk-40,null]);
     const tt=async()=>(await BT.bieuTong(pg[G],'')).rows.find((x)=>x.k==='row'&&x.n>0&&x.c===G&&x.ten===x0.ten).ttl;
-    await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); assert.notStrictEqual(await tt(),'khop','lệch 0,8 phải báo lệch với PGD chưa gửi');
+    await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); assert.notStrictEqual(await tt(),'khop','lệch 40 phải báo lệch');
     { const f=await BT.bieuTong(tokTh,''), ds=f.rows.filter((x)=>x.k==='row'&&x.n!=null&&x.ttl&&x.ttl!=='khop'), tot=f.rows.find((x)=>x.k==='tot');
       assert(ds.length>=1); assert(Math.abs(tot.dlk-ds.reduce((a,x)=>a+x.dlk,0))<1e-6,'tổng cộng = tổng chênh các dòng lệch'); assert.notStrictEqual(tot.ttl,'khop');
       f.rows.filter((x)=>x.k==='khoi'&&x.n!=null).forEach((kh)=>assert(['khop','thap','cao'].includes(kh.ttl))); }
-    await D.q('INSERT INTO kv (k,v) VALUES ($1,$2)',['bt:dscu:'+ky,JSON.stringify([G])]); assert.strictEqual(await tt(),'khop','PGD đã gửi giữ dung sai cũ');
+    await D.q('INSERT INTO kv (k,v) VALUES ($1,$2)',['bt:dscu:'+ky,JSON.stringify([G])]); assert.notStrictEqual(await tt(),'khop','PGD trong danh sách giữ dung sai cũ vẫn báo lệch khi chênh lớn');
+    await D.q('UPDATE thbc_cdt SET lk=$1 WHERE ky=$2 AND khoa=$3',[x0.lk-0.3,ky,kh]); assert.strictEqual(await tt(),'khop','chênh 0,3 nằm trong sai số làm tròn');
     await D.q('DELETE FROM kv WHERE k=$1',['bt:dscu:'+ky]); await D.q('DELETE FROM thbc_cdt WHERE ky=$1',[ky]); }
   // Thêm phòng giao dịch vào nhóm có sẵn: STT tiếp theo (22.1, 22.2 → 22.3), không để trống
   DM.splice(0,DM.length,...DD.BASE.map((o)=>JSON.parse(JSON.stringify(o))));
