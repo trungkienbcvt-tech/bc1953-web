@@ -526,6 +526,7 @@ nav#tabs .tgh{font-size:13px;line-height:1.3}nav#tabs .tg.sub .tgh{font-size:12.
 .dvb>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:4px solid var(--acc)}
 .dvb>div:nth-child(2){border-top-color:#2563eb}.dvb>div:nth-child(3){border-top-color:#0d9488}.dvb>div:nth-child(4){border-top-color:#d97706}
 .dvb small{display:block;font-size:12px;color:var(--mut)}.dvb b{display:block;font-size:28px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}.dvb em{font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-left:5px}.dvb span{font-size:12px;color:var(--mut)}
+.dvsec{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px;padding-left:10px;border-left:4px solid var(--acc)}.dvsec b{font-size:15px;color:var(--acc2)}.dvsec span{font-size:12px;color:var(--mut)}
 .dvg{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
 .dvc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
 .dvh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.dvh b{font-size:14.5px;color:var(--ink)}.dvh span{font-size:11.5px;color:var(--mut)}
@@ -1296,6 +1297,7 @@ function dvN(n){n=Number(n)||0;return Math.abs(n)>=100?fmt(Math.round(n)):(Math.
 function dvPg(s){return String(s).replace('Phòng giao dịch','PGD').replace('Phòng Nghiệp vụ','Phòng NV')}
 function dvCard(title,sub,body,span){return '<div class="dvc" style="grid-column:span '+(span||6)+'"><div class="dvh"><b>'+esc(title)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+body+'</div>'}
 function dvLeg(names,cols){return '<div class="dvlg">'+names.map(function(n,i){return '<span><i style="background:'+cols[i]+'"></i>'+esc(n)+'</span>'}).join('')+'</div>'}
+function dvSec(t,sub){return '<div class="dvsec"><b>'+t+'</b><span>'+sub+'</span></div>'}
 function dvBanner(arr){return '<div class="dvb">'+arr.map(function(a){return '<div><small>'+esc(a[0])+'</small><b>'+a[1]+(a[2]?'<em>'+esc(a[2])+'</em>':'')+'</b>'+(a[3]?'<span>'+a[3]+'</span>':'')+'</div>'}).join('')+'</div>'}
 /* thanh chồng ngang: items [{l,v:[...],tot}], đơn vị hiển thị = giá trị / div */
 function dvStack(items,names,cols,div){
@@ -1342,12 +1344,13 @@ function dvBoard(wf,t){
   var top=ds.map(function(k){return m[k]}).sort(function(a,b){return b.v-a.v}).slice(0,10);
   var h='<div class="dvx"><div class="dvt"><b>📊 Bảng điều hành giải ngân vốn đầu tư công · Kỳ '+ky+'</b><span>KBNN khu vực VIII · địa bàn Tuyên Quang · đơn vị: tỷ đồng</span></div>'+
     dvBanner([['Lũy kế giải ngân',dvN(x4.lk/1e3),'tỷ đồng'],['Giải ngân trong tháng',dvN(x4.th/1e3),'tỷ đồng'],['Phòng đã gửi báo cáo',(g.nhan)+'/'+n,'',late?late+' phòng chậm / quá hạn':'không có phòng chậm'],['Khớp số THBC',kh==null?'…':kh+'%','',bt?bt.n+' chủ đầu tư còn lệch':'đang tính']])+
-    '<div class="dvg">'+
+    dvSec('Theo phòng giao dịch','tiến độ gửi báo cáo và số giải ngân của từng phòng')+'<div class="dvg">'+
+    dvCard('Tiến độ gửi báo cáo','tình hình các phòng',dvGauge(g.nhan,n,g.nhan+'/'+n,'phòng đã gửi','#0d9488')+dvSeg([{l:'Đã gửi / tiếp nhận',v:g.nhan,c:'#0d9488'},{l:'Đang ký duyệt',v:g.ky,c:'#d97706'},{l:'Bị trả lại',v:g.tra,c:'#dc2626'},{l:'Chưa gửi',v:g.chua,c:'#8b95a9'}]),5)+
     dvCard('Lũy kế giải ngân theo phòng giao dịch','cộng dồn 4 biểu',dvStack(pg.map(function(p){return {l:p.l,v:p.v,tot:p.tot}}),ids.map(function(i){return BN[i]}),DVC,1e3),7)+
+    dvCard('Giải ngân trong tháng theo phòng giao dịch','tỷ đồng',dvCols(pg.slice().sort(function(a,b){return b.th-a.th}).map(function(p){return {l:p.l,v:Math.max(p.th,0)}}),'#a31d2f',1e3),12)+
+    '</div>'+dvSec('Theo nguồn vốn và chủ đầu tư','cơ cấu toàn tỉnh')+'<div class="dvg">'+
     dvCard('Cơ cấu theo nguồn vốn','toàn tỉnh',dvDonut(cs,dvN(x4.lk/1e3),'tỷ đồng lũy kế'),5)+
     dvCard('10 chủ đầu tư giải ngân nhiều nhất','lũy kế · tỷ đồng',dvRank(top,1e3,'linear-gradient(90deg,#a31d2f,#d9485b)'),7)+
-    dvCard('Tiến độ gửi báo cáo','tình hình các phòng',dvGauge(g.nhan,n,g.nhan+'/'+n,'phòng đã gửi','#0d9488')+dvSeg([{l:'Đã gửi / tiếp nhận',v:g.nhan,c:'#0d9488'},{l:'Đang ký duyệt',v:g.ky,c:'#d97706'},{l:'Bị trả lại',v:g.tra,c:'#dc2626'},{l:'Chưa gửi',v:g.chua,c:'#8b95a9'}]),5)+
-    dvCard('Giải ngân trong tháng theo phòng giao dịch','tỷ đồng',dvCols(pg.slice().sort(function(a,b){return b.th-a.th}).map(function(p){return {l:p.l,v:Math.max(p.th,0)}}),'#a31d2f',1e3),12)+
     '</div></div>';
   return h}
 function drawViewer(wf,t){
@@ -1359,9 +1362,9 @@ function drawViewer(wf,t){
     ovTile('','💰','Tổng lũy kế giải ngân',fmt(r2(x4.lk)),'triệu đồng · tháng '+esc(wf.ky)+': '+fmt(r2(x4.th)))+ovGn()+ovTt()+ovLech()+'</div>';
   if(th)h+=dvBoard(wf,t);
   var tm={};t.list.forEach(function(p){var l=0,m=0;Object.keys(p.b).forEach(function(i){l+=p.b[i].luyke;m+=p.b[i].thang});tm[p.pgd]={lk:l,th:m}});
-  h+='<div class="card" style="padding:12px 14px;margin-bottom:14px"><h3 style="margin:0 0 8px;font-size:15px">Tình hình gửi báo cáo của các phòng</h3><div class="btsc"><table class="bt"><thead><tr><th style="text-align:left">Phòng</th><th style="text-align:center">Trạng thái</th><th style="text-align:center">Gửi lúc</th><th>Lũy kế (triệu đồng)</th><th>Trong tháng</th></tr></thead><tbody>'+
+  h+='<div class="card" style="padding:12px 14px;margin-bottom:14px"><h3 style="margin:0 0 8px;font-size:15px">Tình hình gửi báo cáo của các phòng</h3><div class="btsc"><table class="bt"><thead><tr><th style="text-align:left">Phòng</th><th style="text-align:center">Trạng thái</th><th style="text-align:center">Gửi lúc</th><th style="text-align:center">Đánh giá hạn nộp</th><th>Lũy kế (triệu đồng)</th><th>Trong tháng</th></tr></thead><tbody>'+
    wf.list.map(function(x){var m=tm[x.pgd]||{lk:0,th:0};
-    return '<tr><td style="text-align:left"><b>'+esc(x.pgd)+'</b></td><td style="text-align:center">'+chip(x.tt)+' '+flags(x)+'</td><td style="text-align:center">'+(x.gui&&x.tt!=='Chưa gửi'?x.gui:'—')+'</td><td style="text-align:right">'+fmt(r2(m.lk))+'</td><td style="text-align:right">'+fmt(r2(m.th))+'</td></tr>'}).join('')+
+    return '<tr><td style="text-align:left"><b>'+esc(x.pgd)+'</b></td><td style="text-align:center">'+chip(x.tt)+'</td><td style="text-align:center">'+(x.gui&&x.tt!=='Chưa gửi'?x.gui:'—')+'</td><td style="text-align:center">'+(flags(x)||'<span style="color:#15803d">✓ Đúng hạn</span>')+'</td><td style="text-align:right">'+fmt(r2(m.lk))+'</td><td style="text-align:right">'+fmt(r2(m.th))+'</td></tr>'}).join('')+
    '</tbody></table></div></div>';
   return h}
 function drawQt(wf,t){
@@ -2264,11 +2267,12 @@ function kpBoard(d,ds,tot,xn,n){
     kd=(tot.t0||0)+(tot.t1||0),nmn=(tot.t2||0)+(tot.t3||0);
   return '<div class="dvx"><div class="dvt"><b>📊 Bảng điều hành KPI giải ngân đến ngày '+esc(d.moc.nhan)+'</b><span>KBNN khu vực VIII · địa bàn Tuyên Quang · số THBC · đơn vị: tỷ đồng</span></div>'+
     dvBanner([['Giải ngân lũy kế',dvN(T/1e3),'tỷ đồng'],['Vốn kéo dài',dvN(kd/1e3),'tỷ đồng',T?Math.round(kd*100/T)+'% tổng giải ngân':''],['Vốn năm',dvN(nmn/1e3),'tỷ đồng',T?Math.round(nmn*100/T)+'% tổng giải ngân':''],['Phòng đã xác nhận',xn+'/'+n,'',n-xn?(n-xn)+' phòng chưa xác nhận':'đủ cả '+n+' phòng']])+
-    '<div class="dvg">'+
+    dvSec('Theo phòng giao dịch','xác nhận số liệu và giải ngân của từng phòng')+'<div class="dvg">'+
+    dvCard('Tiến độ xác nhận số liệu','các phòng giao dịch',dvGauge(xn,n,xn+'/'+n,'phòng đã xác nhận','#0d9488')+dvSeg([{l:'Đã xác nhận',v:st.xn,c:'#0d9488'},{l:'Chờ duyệt',v:st.gui,c:'#2563eb'},{l:'Đang soạn',v:st.nhap,c:'#d97706'},{l:'Chưa xử lý',v:st.cho,c:'#8b95a9'}]),5)+
     dvCard('Giải ngân theo phòng giao dịch','chia theo 4 nhóm vốn',dvStack(rk,nm,DVC,1e3),7)+
+    '</div>'+dvSec('Theo nguồn vốn và chủ đầu tư','cơ cấu toàn tỉnh')+'<div class="dvg">'+
     dvCard('Cơ cấu giải ngân','toàn tỉnh',dvDonut(cs,dvN(T/1e3),'tỷ đồng lũy kế'),5)+
     dvCard('10 chủ đầu tư giải ngân cao nhất','lũy kế · tỷ đồng',dvRank(top,1e3,'linear-gradient(90deg,#a31d2f,#d9485b)'),7)+
-    dvCard('Tiến độ xác nhận số liệu','các phòng giao dịch',dvGauge(xn,n,xn+'/'+n,'phòng đã xác nhận','#0d9488')+dvSeg([{l:'Đã xác nhận',v:st.xn,c:'#0d9488'},{l:'Chờ duyệt',v:st.gui,c:'#2563eb'},{l:'Đang soạn',v:st.nhap,c:'#d97706'},{l:'Chưa xử lý',v:st.cho,c:'#8b95a9'}]),5)+
     '</div></div>'}
 function kpTq(d){
   var th=S.vt!=='PGD',ds=d.ds.filter(function(x){return x.tt!=='khong'}),n=ds.length,xn=ds.filter(function(x){return x.tt==='xn'||x.tt==='xn_dc'}).length,m=d.ds[0]||{},
