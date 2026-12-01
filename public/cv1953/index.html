@@ -1036,7 +1036,7 @@ function drawHome(){
      th=hr<11?['m','🌅']:(hr<13?['t','☀️']:(hr<18?['c','🌤️']:['o','🌙'])),
      msg0=tdiep();
     setGreet();var h='<div class="hm'+(S.vt==='TH'?' th':'')+'">'+
-      '<div class="hmc"><div class="hml">'+han+'<div class="hms">📌 Việc cần làm'+(pg&&!tasks.length?' <small>– hiện không có việc nào cần xử lý</small>':'')+(S.vt==='TH'?' <button type="button" class="hmtg" id="hmTg"></button>':'')+'</div><div class="hmt'+(S.vt==='TH'&&!S.hmOpen?' hmcol':'')+(pg&&!tasks.length?' hmnil':'')+'" id="hmT">'+tasks.join('')+'</div>'+
+      '<div class="hmc"><div class="hml">'+han+'<div class="hms">📌 Việc cần làm'+(S.vt==='TH'?' <button type="button" class="hmtg" id="hmTg"></button>':'')+'</div><div class="hmt'+(S.vt==='TH'&&!S.hmOpen?' hmcol':'')+(pg&&!tasks.length?' hmnil':'')+'" id="hmT">'+tasks.join('')+'</div>'+
       '<div class="hms hmsb">🗂 Danh mục dùng chung <small>– làm trước, báo cáo sẽ khớp ngay từ đầu</small></div><div id="hmPr"></div><div class="hmg g1">'+
       tl('👤','Cán bộ chuyên quản','Khai báo cán bộ phụ trách của phòng',{tab:'cbq',k:1})+
       tl('🏢','Danh mục chủ đầu tư','Chủ đầu tư lớn và đơn vị trực thuộc',{tab:'cdt',k:2})+
