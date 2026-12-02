@@ -2386,6 +2386,16 @@ function kp9(x,p){var a=x[p+'0'],b=x[p+'1'],c=x[p+'2'],d=x[p+'3'];return [a+b+c+
 function kpCells(x){var v=S.kpView||'sau';if(v==='goc'||v==='de')return kp9(x,'t');if(v==='sau')return kp9(x,'e');var e=kp9(x,'e'),t=kp9(x,'t');return e.map(function(y,i){return y-t[i]})}
 function kpFmtC(n){if((S.kpView||'sau')==='lech')return Math.abs(n)<0.5?'–':(n<0?'−':'+')+fmt(Math.abs(n));return fmt(n)}
 function kpHdr(){var l=['Tổng số','Thanh toán KLHT','Tạm ứng'];return '<thead><tr><th rowspan="2" style="width:50px">STT</th><th rowspan="2" style="text-align:left;min-width:250px">Chủ đầu tư / đơn vị</th><th colspan="3">Tổng cộng</th><th colspan="3">Giải ngân KHV kéo dài</th><th colspan="3">Giải ngân KHV năm</th></tr><tr>'+l.concat(l,l).map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead>'}
+/* Lọc theo một phòng: giữ cây khối → chủ đầu tư lớn → đơn vị, chỉ giữ dòng của phòng đó; số của dòng cha cộng lại theo đúng phòng */
+function kpLoc(rows,P){
+  var KK=['n','nd','ok','t0','t1','t2','t3','p0','p1','p2','p3','e0','e1','e2','e3'],out=[];
+  rows.forEach(function(x,i){
+    if(x.k==='row'){if(x.c===P)out.push(x);return}
+    var j=i+1,sm={};KK.forEach(function(k){sm[k]=0});
+    for(;j<rows.length;j++){var y=rows[j];if(x.k==='nhom'?y.lv<=x.lv:(x.k==='khoi'?(y.k==='khoi'||y.k==='tot'):false))break;if(y.k==='row'&&y.c===P)KK.forEach(function(k){sm[k]+=y[k]||0})}
+    if(x.k==='tot'){out.push(Object.assign({},x,sm,{b:'TỔNG CỘNG · '+P}));return}
+    if(sm.n>0)out.push(Object.assign({},x,sm))})
+  return out}
 function kpBody(d){
   var q=d.quyen||{},th=S.vt!=='PGD',h='',hasAdj=d.rows.some(function(x){return x.k==='row'&&x.ok>0}),hasProp=d.rows.some(function(x){return x.k==='row'&&x.ly!==undefined}),ev=S.kpView||((q.pheDuyet||(q.sua&&hasProp))?'de':(hasAdj?'sau':'goc')),canDe=!!q.sua||hasProp;if(ev==='sau'&&!hasAdj)ev='goc';if(ev==='de'&&!canDe)ev='goc';var tq=S.vt==='PGD'&&!['LAP','ALL'].includes(d.cv);if(tq)canDe=hasProp;if(ev==='de'&&!canDe)ev='goc';var ed=!!q.sua&&ev==='de';S.kpDirty=0;S.kpEv=ev;
   if(S.vt==='PGD'){var m=d.ds[0]||{};h+='<div class="card kpgo" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>'+esc(S.pgd||'')+'</b>'+kpChip(m.tt)+(m.nguoi?'<span class="hint" style="margin:0">'+esc(m.nguoi)+' · '+esc(m.luc||'')+'</span>':'')+'</div></div>'}
@@ -2397,9 +2407,7 @@ function kpBody(d){
   if(!tq)h+=rv;
   if(tq)h+=rv+kpNote(d,hasProp);
   else{
-  var rows=d.rows.filter(function(x){return !th||!S.kpP||x.k==='tot'||x.k==='khoi'||x.k==='nhom'||x.c===S.kpP});
-  if(th&&S.kpP)rows=rows.filter(function(x){return x.k==='row'||x.k==='tot'});
-  if(th&&S.kpP){var ft={},KK=['t0','t1','t2','t3','e0','e1','e2','e3','p0','p1','p2','p3'];KK.forEach(function(k){ft[k]=0});rows.forEach(function(x){if(x.k==='row')KK.forEach(function(k){ft[k]+=x[k]||0})});rows=rows.map(function(x){return x.k==='tot'?Object.assign({},x,ft,{b:'TỔNG CỘNG · '+S.kpP}):x})}
+  var rows=(th&&S.kpP)?kpLoc(d.rows,S.kpP):d.rows;
   h+='<div class="card" style="padding:0"><div class="kpw"><table class="bt kt"><colgroup><col style="width:46px"><col style="width:205px">'+'<col>'.repeat(9)+'</colgroup>'+kpHdr()+'<tbody>';
   rows.forEach(function(x){
     var leaf=x.k==='row',cl=x.k==='tot'?'bt-t':(x.k==='khoi'?'bt-k':(x.k==='nhom'?'bt-n':(x.st==='sub'?'bt-s':'bt-i'))),adj=leaf&&(ev==='sau'?x.ok>0:x.ly!==undefined);
