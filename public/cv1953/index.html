@@ -971,7 +971,7 @@ function bindEx(){
   if($('eNgay'))$('eNgay').oninput=function(){S.ngay=this.value};
   [].forEach.call($('main').querySelectorAll('[data-ex]'),function(b){b.onclick=function(){var f=b.getAttribute('data-ex'),k=b.getAttribute('data-ek'),id=b.getAttribute('data-ei');
     xuat(function(){
-      if(k==='bt')return run('xuatBieuTong',S.token,f,S.ky,S.xemB||'*');
+      if(k==='bt')return run('xuatBieuTong',S.token,f,S.ky,S.xemB||'*',S.btQ?'all':(S.btF||'all'));
       if(k==='tt')return run('xuatTinhTrang',S.token,f,S.ky,S.xemB||'*');
       var ng=dmyIso(($('eNgay')||{}).value||S.ngay||homNay());if(!ng)return Promise.reject(new Error('Ngày lập báo cáo không đúng, nhập dạng 30/10/2026.'));
       if((S.vt==='TH'||S.nv2tp)&&S.xem==='*')return run('xuatTong',S.token,id,f,S.ky);
