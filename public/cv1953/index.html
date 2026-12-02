@@ -2230,7 +2230,7 @@ function dmBulk(){var o=DM.opt,b=$('mbox');b.className='box wide';
 
 /* ===== BC đánh giá KPI: khung đã tạo sẵn, chờ biểu mẫu ===== */
 /* ===== BC KPI: đối chiếu THBC theo mốc ngày · PGD xác nhận ===== */
-var KTT={cho:['Chờ xác nhận','#b45309','#fff1d6'],nhap:['Người nhập đang soạn số điều chỉnh','#b45309','#fff1d6'],gui:['Chờ Lãnh đạo phòng phê duyệt điều chỉnh','#7c3aed','#efe7fd'],duyet:['Đã phê duyệt điều chỉnh, chờ xác nhận','#0f4c75','#e0f0fb'],xn:['Đã xác nhận','#15803d','#dcfce7'],xn_dc:['Đã xác nhận · có điều chỉnh','#0f4c75','#e0f0fb'],khong:['Không có số liệu','#6b5a5f','#eee']};
+var KTT={cho:['Chờ xác nhận','#b45309','#fff1d6'],nhap:['Người nhập đang soạn số điều chỉnh','#b45309','#fff1d6'],gui:['Chờ Lãnh đạo phòng phê duyệt điều chỉnh','#7c3aed','#efe7fd'],duyet:['Đã phê duyệt điều chỉnh, chờ xác nhận','#0f4c75','#e0f0fb'],xn:['Phòng Nghiệp vụ 2 đã tiếp nhận','#fff','#7c3aed'],xn_dc:['Phòng Nghiệp vụ 2 đã tiếp nhận · có điều chỉnh','#fff','#7c3aed'],khong:['Không có số liệu','#6b5a5f','#eee']};
 function kpChip(t){var x=KTT[t]||KTT.khong;return '<span class="dck" style="background:'+x[2]+';color:'+x[1]+'">'+x[0]+'</span>'}
 function kpSt(x){return x.e0+x.e1+x.e2+x.e3}
 function kpTh(x){return x.t0+x.t1+x.t2+x.t3}
@@ -2267,9 +2267,9 @@ function kpBoard(d,ds,tot,xn,n){
   var top=(d.top||[]).slice(0,10).map(function(x){return {l:x.b,v:x.t}}),
     kd=(tot.t0||0)+(tot.t1||0),nmn=(tot.t2||0)+(tot.t3||0);
   return '<div class="dvx"><div class="dvt"><b>📊 Bảng điều hành KPI giải ngân đến ngày '+esc(d.moc.nhan)+'</b><span>KBNN khu vực VIII · địa bàn Tuyên Quang · số THBC · đơn vị: tỷ đồng</span></div>'+
-    dvBanner([['Giải ngân lũy kế',dvN(T/1e3),'tỷ đồng'],['Vốn kéo dài',dvN(kd/1e3),'tỷ đồng',T?Math.round(kd*100/T)+'% tổng giải ngân':''],['Vốn năm',dvN(nmn/1e3),'tỷ đồng',T?Math.round(nmn*100/T)+'% tổng giải ngân':''],['Phòng đã xác nhận',xn+'/'+n,'',n-xn?(n-xn)+' phòng chưa xác nhận':'đủ cả '+n+' phòng']])+
+    dvBanner([['Giải ngân lũy kế',dvN(T/1e3),'tỷ đồng'],['Vốn kéo dài',dvN(kd/1e3),'tỷ đồng',T?Math.round(kd*100/T)+'% tổng giải ngân':''],['Vốn năm',dvN(nmn/1e3),'tỷ đồng',T?Math.round(nmn*100/T)+'% tổng giải ngân':''],['Phòng NV2 đã tiếp nhận',xn+'/'+n,'',n-xn?(n-xn)+' phòng chưa được tiếp nhận':'đủ cả '+n+' phòng']])+
     dvSec('Theo phòng giao dịch','xác nhận số liệu và giải ngân của từng phòng')+'<div class="dvg">'+
-    dvCard('Tiến độ xác nhận số liệu','các phòng giao dịch',dvGauge(xn,n,xn+'/'+n,'phòng đã xác nhận','#0d9488')+dvSeg([{l:'Đã xác nhận',v:st.xn,c:'#0d9488'},{l:'Chờ duyệt',v:st.gui,c:'#2563eb'},{l:'Đang soạn',v:st.nhap,c:'#d97706'},{l:'Chưa xử lý',v:st.cho,c:'#8b95a9'}]),5)+
+    dvCard('Tiến độ tiếp nhận số liệu','các phòng giao dịch',dvGauge(xn,n,xn+'/'+n,'phòng NV2 đã tiếp nhận','#0d9488')+dvSeg([{l:'NV2 đã tiếp nhận',v:st.xn,c:'#0d9488'},{l:'Chờ duyệt',v:st.gui,c:'#2563eb'},{l:'Đang soạn',v:st.nhap,c:'#d97706'},{l:'Chưa xử lý',v:st.cho,c:'#8b95a9'}]),5)+
     dvCard('Giải ngân theo phòng giao dịch','chia theo 4 nhóm vốn',dvStack(rk,nm,DVC,1e3),7)+
     '</div>'+dvSec('Theo nguồn vốn và chủ đầu tư','cơ cấu toàn tỉnh')+'<div class="dvg">'+
     dvCard('Cơ cấu giải ngân','toàn tỉnh',dvDonut(cs,dvN(T/1e3),'tỷ đồng lũy kế'),5)+
@@ -2284,7 +2284,7 @@ function kpTq(d){
   h+='<div class="ovg kpt5">'+
     kpTile('','💰','Giải ngân lũy kế',fmt(T),'triệu đồng · số THBC')+
     kpTile('','📚','Vốn kéo dài',fmt(kd),pct(kd))+kpTile('','📅','Vốn năm '+yr,fmt(nm),pct(nm))+kpTile('','💳','Tạm ứng',fmt(tu),pct(tu))+
-    (th?kpTile(xn===n&&n?'ok':'','✅','Phòng đã xác nhận',xn+' <small style="font-size:12px;font-weight:500">/ '+n+'</small>',xn===n&&n?'Đủ cả '+n+' phòng':(n-xn)+' phòng chưa xác nhận'):'')+'</div>';
+    (th?kpTile(xn===n&&n?'ok':'','✅','Phòng NV2 đã tiếp nhận',xn+' <small style="font-size:12px;font-weight:500">/ '+n+'</small>',xn===n&&n?'Đủ cả '+n+' phòng':(n-xn)+' phòng chưa được tiếp nhận'):'')+'</div>';
   var top=(d.top||[]).map(function(x,i){return {l:(i+1)+'. '+x.b,lk:x.t,th:x.n}});
   var cards='';
   if(th){var IC={xn:'✅',xn_dc:'✅',gui:'📨',duyet:'📨',nhap:'✏️',cho:'⏳'},rk=ds.map(function(x){var t=x.t||[0,0,0,0];return {pg:x.pgd,ic:IC[x.tt]||'⏳',lk:t[0]+t[1]+t[2]+t[3],th:t[2]+t[3]}}).sort(function(a,b){return b.lk-a.lk}).map(function(x,i){return {l:(i+1)+'. '+x.ic+' '+x.pg.replace('Phòng giao dịch','PGD').replace('Phòng Nghiệp vụ','Phòng NV'),lk:x.lk,th:x.th}});
@@ -2296,7 +2296,7 @@ function kpTong(d){
   var th=S.vt!=='PGD',ds=d.ds.filter(function(x){return x.tt!=='khong'}),xn=ds.filter(function(x){return x.tt==='xn'||x.tt==='xn_dc'}).length,dc=0,tot=d.rows.filter(function(x){return x.k==='tot'})[0]||{e0:0,e1:0,e2:0,e3:0,t0:0,t1:0,t2:0,t3:0,nd:0};
   ds.forEach(function(x){dc+=x.nd});
   var h='<div class="ovg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0">'+
-    kpTile(xn===ds.length&&ds.length?'ok':'','✅',th?'Phòng đã xác nhận':'Trạng thái của phòng',th?xn+' <small style="font-size:13px;font-weight:500">/ '+ds.length+'</small>':(ds[0]?kpChip(ds[0].tt):'—'),th?(xn===ds.length?'Đủ cả '+ds.length+' phòng':(ds.length-xn)+' phòng chưa xác nhận'):'')+
+    kpTile(xn===ds.length&&ds.length?'ok':'','✅',th?'Phòng NV2 đã tiếp nhận':'Trạng thái của phòng',th?xn+' <small style="font-size:13px;font-weight:500">/ '+ds.length+'</small>':(ds[0]?kpChip(ds[0].tt):'—'),th?(xn===ds.length?'Đủ cả '+ds.length+' phòng':(ds.length-xn)+' phòng chưa được tiếp nhận'):'')+
     kpTile(dc?'bad':'ok','✏️','Dòng đề nghị điều chỉnh',dc,dc?'Đã nêu lý do ở từng dòng':'Tất cả theo số THBC')+
     kpTile('','💰','Giải ngân lũy kế đến '+esc(d.moc.nhan),fmt(kpSt(tot)),'triệu đồng · '+(th?'toàn tỉnh':'của phòng'))+
     kpTile(Math.abs(kpSt(tot)-kpTh(tot))<0.5?'ok':'bad','⚖','Chênh lệch so với THBC',kpLech(kpSt(tot)-kpTh(tot)),'triệu đồng')+'</div>';
@@ -2304,7 +2304,7 @@ function kpTong(d){
 function kpPhong(d){
   var th=S.vt!=='PGD';
   var h='<div class="card" style="margin-bottom:14px"><h3>🏢 Tình hình xác nhận của các phòng</h3><div style="overflow:auto"><table class="mini-t kpph"><thead><tr><th style="text-align:left">Phòng</th><th style="text-align:left">Trạng thái</th><th>Số dòng</th><th>Điều chỉnh</th><th>Tổng ghi nhận</th><th>Chênh THBC</th><th style="text-align:left">Xác nhận bởi</th>'+(th?'<th></th>':'')+'</tr></thead><tbody>';
-  d.ds.forEach(function(x){h+='<tr><td class="p" style="font-weight:600;text-align:left">'+esc(x.pgd)+'</td><td style="text-align:left">'+kpChip(x.tt)+'</td>'+(x.tt==='khong'?'<td colspan="'+(th?6:5)+'" style="color:var(--mut);text-align:left">Không có trong file THBC</td>':'<td>'+x.soDong+'</td><td>'+(x.nd||'–')+'</td><td>'+fmt(x.tong)+'</td><td>'+kpLech(x.tong-x.tongThbc)+'</td><td style="text-align:left;font-size:12.5px">'+(x.nguoi?esc(x.nguoi)+'<br><span style="color:var(--mut)">'+esc(x.luc||'')+'</span>':'–')+'</td>'+(th?'<td>'+((x.tt==='xn'||x.tt==='xn_dc'||x.tt==='duyet')&&!d.moc.chot?'<button class="mini" data-kmo="'+esc(x.pgd)+'">↩ Trả lại</button>':'')+'</td>':''))+'</tr>'});
+  d.ds.forEach(function(x){h+='<tr><td class="p" style="font-weight:600;text-align:left">'+esc(x.pgd)+'</td><td style="text-align:left">'+kpChip(x.tt)+'</td>'+(x.tt==='khong'?'<td colspan="'+(th?6:5)+'" style="color:var(--mut);text-align:left">Không có trong file THBC</td>':'<td>'+x.soDong+'</td><td>'+(x.nd||'–')+'</td><td>'+fmt(x.tong)+'</td><td>'+kpLech(x.tong-x.tongThbc)+'</td><td style="text-align:left;font-size:12.5px">'+(x.nguoi?esc(x.nguoi)+'<br><span style="color:var(--mut)">'+esc(x.luc||'')+'</span>':'–')+'</td>'+(th?'<td style="white-space:nowrap"><button class="mini" data-kxem="'+esc(x.pgd)+'">👁 Xem BC</button> '+((x.tt==='xn'||x.tt==='xn_dc'||x.tt==='duyet')&&!d.moc.chot?'<button class="mini" data-kmo="'+esc(x.pgd)+'">↩ Trả lại</button>':'')+'</td>':''))+'</tr>'});
   return h+'</tbody></table></div></div>'}
 function kpVb(d){
   if(S.vt==='PGD'||!d.vbInfo)return '';
@@ -2361,7 +2361,7 @@ function kpHuong(d){
   var q=d.quyen||{},m=d.ds[0]||{};
   if(S.vt==='PGD'){
     var c=S.info.cv,vai=c==='TP'?'Bạn là Lãnh đạo phòng: xem số THBC và bấm <b>Xác nhận số liệu</b>; nếu người nhập có đề nghị điều chỉnh thì <b>phê duyệt</b> rồi <b>xác nhận số điều chỉnh</b>.':(c==='LAP'?'Bạn là người nhập: xem số THBC; nếu cần ghi nhận khác thì lập <b>đề nghị điều chỉnh</b> (kèm lý do), <b>lưu tạm</b> rồi <b>gửi phê duyệt</b>.':'Bạn chỉ xem; không thao tác trên báo cáo này.');
-    return '<div class="card kpgo"><h3>Việc của phòng bạn</h3><p>'+(m.tt==='xn'||m.tt==='xn_dc'?'✅ Phòng đã xác nhận số liệu đến ngày '+esc(d.moc.nhan)+'.':'⏳ Số liệu đến ngày <b>'+esc(d.moc.nhan)+'</b> đang chờ phòng xác nhận.')+'</p><p class="hint">'+vai+'</p><button class="pri" data-kgo="kpib">Xem số liệu của phòng →</button></div>'}
+    return '<div class="card kpgo"><h3>Việc của phòng bạn</h3><p>'+(m.tt==='xn'||m.tt==='xn_dc'?'✅ Phòng Nghiệp vụ 2 đã tiếp nhận số liệu đến ngày '+esc(d.moc.nhan)+'.':'⏳ Số liệu đến ngày <b>'+esc(d.moc.nhan)+'</b> đang chờ phòng xác nhận.')+'</p><p class="hint">'+vai+'</p><button class="pri" data-kgo="kpib">Xem số liệu của phòng →</button></div>'}
   return ''}
 function drawKpi(t){
   $('sbar').style.display='none';
@@ -2408,7 +2408,7 @@ function kpBody(d){
     else if(adj&&ev==='sau'){h+='<tr class="kxl ro2 khac"><td></td><td class="kl">Lý do <small>(chênh '+kpLech(kpSt(x)-kpTh(x))+' so với THBC)</small></td><td colspan="9" style="text-align:left"><i>'+esc(x.ly)+'</i></td></tr>'}}});
   h+='</tbody></table></div></div>'}
   if(S.vt==='PGD'){var tt=q.tt||(d.ds[0]||{}).tt,btn='',msg='';
-    var TM={xn:'Phòng đã xác nhận số liệu.',xn_dc:'Phòng đã xác nhận số điều chỉnh.',gui:'Số điều chỉnh đã gửi, chờ Lãnh đạo phòng phê duyệt.',duyet:'Số điều chỉnh đã được phê duyệt, chờ Lãnh đạo phòng xác nhận.',nhap:'Người nhập đang soạn số điều chỉnh, chưa gửi phê duyệt.'};
+    var TM={xn:'Phòng Nghiệp vụ 2 đã tiếp nhận số liệu.',xn_dc:'Phòng Nghiệp vụ 2 đã tiếp nhận số điều chỉnh.',gui:'Số điều chỉnh đã gửi, chờ Lãnh đạo phòng phê duyệt.',duyet:'Số điều chỉnh đã được phê duyệt, chờ Lãnh đạo phòng xác nhận.',nhap:'Người nhập đang soạn số điều chỉnh, chưa gửi phê duyệt.'};
     msg=TM[tt]||'';
     if((ev==='goc'||tq)&&q.xnThbc)btn+='<button class="pri" id="kpXn" data-lo="thbc">✔ Xác nhận số liệu</button>';
     if(ev==='de'&&q.sua){msg='Chưa có thay đổi.';btn+='<button class="mini" id="kpSave" disabled>💾 Lưu tạm</button><button class="kpsave" id="kpGui" disabled>📨 Gửi phê duyệt điều chỉnh</button>'}
@@ -2483,6 +2483,7 @@ function bindKp(){
   if($('kpXoa'))$('kpXoa').onclick=function(){hoi('<b>Xóa mốc '+esc(d.moc.nhan)+'?</b><br><small>Xóa cả số THBC, số phòng ghi nhận và xác nhận của mốc này.</small>','Xóa').then(function(v){if(!v)return;run('kpiXoa',S.token,d.moc.id).then(function(){S.kp=null;S.kpId='';drawKpi(S.tab)}).catch(function(e){toast(msg(e),8000)})})};
   [].forEach.call($('main').querySelectorAll('[data-kx]'),function(b){b.onclick=function(){var f=b.getAttribute('data-kx');xuat(function(){return run('xuatKpi',S.token,d.moc.id,f,S.kpChe||'sau')},b,f)}});
   [].forEach.call($('main').querySelectorAll('[data-kmo]'),function(b){b.onclick=function(){var pg=b.getAttribute('data-kmo');xn('Trả lại '+pg+' để phòng sửa số liệu và xác nhận lại?',function(){run('kpiMoLai',S.token,d.moc.id,pg).then(function(){S.kp=null;drawKpi(S.tab)}).catch(function(e){toast(msg(e),8000)})})}});
+  [].forEach.call($('main').querySelectorAll('[data-kxem]'),function(b){b.onclick=function(){S.kpP=b.getAttribute('data-kxem');show('kpib')}});
   [].forEach.call($('main').querySelectorAll('[data-kgo]'),function(b){b.onclick=function(){show(b.getAttribute('data-kgo'))}});
   if($('kpCopy'))$('kpCopy').onclick=function(){var t=S.kpTx||'';if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Đã sao chép.',2500)});else toast('Trình duyệt không cho sao chép tự động.',4000)};
   var kvObj=function(){return {so:$('kvSo').value,ngay:$('kvNgay').value,nguoiKy:$('kvNk').value,chucVu:$('kvCv').value,kt:$('kvKt').value,kinhGui:$('kvKg').value,trichYeu:$('kvTy').value,canCu:$('kvCc').value,noiNhan:$('kvNn').value}};
