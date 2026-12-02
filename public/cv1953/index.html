@@ -2399,7 +2399,7 @@ function kpBody(d){
   h+='<div class="card" style="padding:0"><div class="kpw"><table class="bt kt"><colgroup><col style="width:46px"><col style="width:205px">'+'<col>'.repeat(9)+'</colgroup>'+kpHdr()+'<tbody>';
   rows.forEach(function(x){
     var leaf=x.k==='row',cl=x.k==='tot'?'bt-t':(x.k==='khoi'?'bt-k':(x.k==='nhom'?'bt-n':(x.st==='sub'?'bt-s':'bt-i'))),adj=leaf&&(ev==='sau'?x.ok>0:x.ly!==undefined);
-    if(leaf&&ed){var at='data-k="'+esc(x.khoa)+'" data-t="'+[x.t0,x.t1,x.t2,x.t3].join(',')+'"',c9=kp9(x,'p'),KI={4:0,5:1,7:2,8:3},ek=['p0','p1','p2','p3'],tv=[x.t0,x.t1,x.t2,x.t3];
+    if(leaf&&ed&&!x.gop){var at='data-k="'+esc(x.khoa)+'" data-t="'+[x.t0,x.t1,x.t2,x.t3].join(',')+'"',c9=kp9(x,'p'),KI={4:0,5:1,7:2,8:3},ek=['p0','p1','p2','p3'],tv=[x.t0,x.t1,x.t2,x.t3];
       h+='<tr class="kmain'+(adj?' khac':'')+'" '+at+'><td class="bt-a">'+esc(x.a==null?'':x.a)+'</td><td style="text-align:left">'+esc(x.b)+'</td>'+c9.map(function(n,i){return KI[i]!==undefined?'<td class="in"><input class="ki" data-i="'+KI[i]+'" inputmode="decimal" value="'+kpVal(x[ek[KI[i]]])+'"><small class="kth" style="display:'+(Math.abs(x[ek[KI[i]]]-tv[KI[i]])>0.0005?'block':'none')+'">THBC: '+fmt(tv[KI[i]])+'</small></td>':'<td class="v kq'+i+'">'+fmt(n)+'</td>'}).join('')+'</tr>';
       h+='<tr class="kxl kedit2 khac'+(adj?' open':'')+'" '+at+'><td></td><td class="kl">Lý do (bắt buộc)</td><td colspan="9" class="ly"><input class="kly" maxlength="300" value="'+esc(x.ly||'')+'" placeholder="VD: Chủ đầu tư đã gửi hồ sơ đến KBNN, đơn vị đang xử lý hồ sơ"><a class="kdel">Hủy điều chỉnh</a></td></tr>'}
     else{
