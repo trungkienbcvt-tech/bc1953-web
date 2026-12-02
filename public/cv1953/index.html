@@ -1211,6 +1211,7 @@ function btBody(d){var f=S.btF||'all',q=(S.btQ||'').toLowerCase().trim(),full=!!
   if(f==='all'){d.rows.forEach(function(x){if(ok(x))rows.push({k:'r',x:x})})}
   else{   // đang lọc: giữ đề mục khối, tên chủ đầu tư lớn đậm đánh số 1, 2, 3; dòng dưới 1.1, 1.2 ...
     var cur=null,lastKh=null,nTop=0,nSub=0,nhom={},gDa=null;
+    if(!q){var tr0=d.rows.filter(function(y){return y.k==='tot'})[0];if(tr0)rows.push({k:'r',x:tr0})}
     d.rows.forEach(function(x){
       if(x.k==='khoi'){cur=x;nTop=0;nhom={};gDa=null;return}
       if(x.k==='nhom'){nhom[x.lv]=x;return}
@@ -1222,7 +1223,7 @@ function btBody(d){var f=S.btF||'all',q=(S.btQ||'').toLowerCase().trim(),full=!!
   if(!rows.length)return '<tr><td colspan="'+(nc+1)+'" style="text-align:center;padding:22px;color:var(--mut)">'+(f==='all'?'Không có dòng nào.':'✓ Không có dòng nào thuộc nhóm này.')+'</td></tr>';
   var vals=function(x){return '<td class="v">'+fmt(x.lk)+'</td>'+(full?(x.n!=null?'<td class="v">'+fmt(x.tlk)+'</td><td>'+btD(x.ttl,x.dlk)+'</td>':'<td colspan="2"></td>'):'')};
   rows.forEach(function(w){var x=w.x;
-    if(w.k==='kh'){h+='<tr class="bt-k bt-kh"><td class="bt-a">'+esc(x.a)+'</td><td colspan="'+nc+'">'+esc(x.b)+'</td></tr>';return}
+    if(w.k==='kh'){h+='<tr class="bt-k bt-kh"><td class="bt-a">'+esc(x.a)+'</td><td>'+esc(x.b)+' <small>· tổng toàn khối</small></td>'+vals(x)+btGc(d,x)+'</tr>';return}
     if(w.k==='gh'){h+='<tr class="bt-i"><td class="bt-a">'+w.num+'</td><td style="padding-left:10px">'+esc(x.b)+'</td>'+vals(x)+btGc(d,x)+'</tr>';return}
     if(w.k==='kid'){var nm=x.b==='Giao dịch tại'?'Giao dịch tại '+esc(x.c):esc(x.ten||x.b)+(x.c?' <small>· '+esc(x.c)+'</small>':'');
       h+='<tr class="bt-s"><td class="bt-a">'+w.num+'</td><td>'+nm+'</td>'+vals(x)+btGc(d,x)+'</tr>';return}
