@@ -337,6 +337,12 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       process.env.TONGHOP_KHOA = 'k'; M._reset && M._reset(); T37._docFile = () => kqg;
       await assert.rejects(() => X.xuatKpiTuFile(th, 'a', 'eA=='), /phòng giao dịch/);
       const o = await X.xuatKpiTuFile(p20, 'a', 'eA=='); assert(o.b64.length > 500 && o.soDong === 1 && /PGD_20/.test(o.name), 'chỉ số liệu của phòng 20');
+      { const K2 = require('../lib/kpi'), BT2 = require('../lib/bieutong'), DM2 = require('../lib/dmcdt.json'), P = 'Phòng giao dịch 20';
+        const ls = DM2.filter((o) => !o.kids && o.ten && o.c === P).slice(-2); assert.strictEqual(ls.length, 2);
+        const th2 = ls.map((o, i) => ({ khoa: BT2.chuan(o.ten) + '|' + P, ten: o.ten, lon: 'Xã Thử Nghiệm', pgd: P, kd_tt: 1 + i, kd_tu: 0, n_tt: 10, n_tu: 0 }));
+        const rr = K2.bangTuFile(th2, [P], true).rows, ix = rr.findIndex((x) => x.b === 'Xã Thử Nghiệm');
+        assert(ix > 0 && rr[ix].k === 'nhom' && Math.abs(rr[ix].t0 - 3) < 1e-9 && Math.abs(rr[ix].t2 - 20) < 1e-9, 'dòng tổng chủ đầu tư lớn'); assert(rr[ix + 1].lv === 2 && rr[ix + 2].lv === 2 && rr[ix + 1].b === ls[0].ten, 'các đơn vị trực thuộc nằm ngay dưới');
+        const rg = K2.bangTuFile(th2, [P], false).rows; assert(!rg.some((x) => x.b === 'Xã Thử Nghiệm'), 'bản gộp không đổi'); }
       const oc = await X.xuatKpiTuFile(p20, 'a', 'eA==', 1); assert(/chi_tiet_truc_thuoc/.test(oc.name) && oc.b64.length > 500, 'xuất chi tiết đến chủ đầu tư trực thuộc');
       const mgoi = M.api.goi; M.api.goi = async (fn, b) => (fn === 'cv_dm_canh_bao' ? { tong: 1, nhom: {}, rows: [['111', 'A', '', '', 'Phòng giao dịch số 20', ['Thiếu chủ đầu tư'], '']] } : mgoi(fn, b));
       const kt = await X.kiemTuFileRpc(p20, 'a', 'eA=='); assert(!kt.ok && kt.vanDe.length === 1 && kt.vanDe[0].ma === '111', 'thiếu thông tin dự án: bắt buộc hoàn thiện');
