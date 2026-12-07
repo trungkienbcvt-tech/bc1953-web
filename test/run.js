@@ -337,7 +337,10 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       process.env.TONGHOP_KHOA = 'k'; M._reset && M._reset(); T37._docFile = () => kqg;
       await assert.rejects(() => X.xuatKpiTuFile(th, 'a', 'eA=='), /phòng giao dịch/);
       const o = await X.xuatKpiTuFile(p20, 'a', 'eA=='); assert(o.b64.length > 500 && o.soDong === 1 && /PGD_20/.test(o.name), 'chỉ số liệu của phòng 20');
-      T37._docFile = sv;
+      const mgoi = M.api.goi; M.api.goi = async (fn, b) => (fn === 'cv_dm_canh_bao' ? { tong: 1, nhom: {}, rows: [['111', 'A', '', '', 'Phòng giao dịch số 20', ['Thiếu chủ đầu tư'], '']] } : mgoi(fn, b));
+      const kt = await X.kiemTuFileRpc(p20, 'a', 'eA=='); assert(!kt.ok && kt.vanDe.length === 1 && kt.vanDe[0].ma === '111', 'thiếu thông tin dự án: bắt buộc hoàn thiện');
+      await assert.rejects(() => X.xuatKpiTuFile(p20, 'a', 'eA=='), /thiếu thông tin/);
+      M.api.goi = mgoi; T37._docFile = sv;
     }
     M.api.goi = null; delete process.env.TONGHOP_KHOA; await assert.rejects(() => M.dmDs(th, {}, 0), /TONGHOP_KHOA/);
   }
