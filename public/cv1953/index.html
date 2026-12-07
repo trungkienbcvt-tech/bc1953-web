@@ -964,12 +964,13 @@ function show(t){nbDuyet();S.tab=t;try{sessionStorage.setItem('cv1953t',t)}catch
   if(t==='adm'&&S.info&&S.info.ad)adDraw();else if(t==='home')drawHome();else if(t==='tq'||t==='qt')drawTq();else if(t==='bt')drawBt();else if(t==='cv')drawCv();else if(t==='dm')drawDm();else if(t==='cdt')drawCdt();else if(t==='cbq')drawCbq();else if(t==='tt37')drawTt37();else if(t==='dmup')drawDmUp();else if(t==='kpf')drawKpf();else if(t==='kpi'||t==='kpib'||t==='kpibt'||t==='kpvb'){S.kp=null;drawKpi(t)}else if(t==='tt')drawTt();else{drawTable(t);bindEx()}
   $('sbar').style.display=(canEdit()&&isB)?'flex':'none';updBar();if(typeof dmNav==='function')dmNav()}
 /* ===== Phòng giao dịch tự tải file TT37 và xuất báo cáo theo chủ đầu tư (mẫu BC đánh giá KPI) ===== */
-var KPF={ten:'',b64:'',kt:null,dang:0};
+var KPF={ten:'',b64:'',kt:null,dang:0,ct:0};
 function kpfKiem(){KPF.dang=1;KPF.kt=null;drawKpf();
   run('kpiTuFileKiem',S.token,KPF.ten,KPF.b64).then(function(r){KPF.kt=r;KPF.dang=0;if(S.tab==='kpf')drawKpf()}).catch(function(e){KPF.dang=0;KPF.kt=null;toast(msg(e),8000);if(S.tab==='kpf')drawKpf()})}
 function drawKpf(){var m=$('main'),kt=KPF.kt,h='';
   h='<div class="dmwarn" style="background:#f0f9ff;border-color:#bae6fd"><b>📥 Báo cáo giải ngân theo chủ đầu tư từ file TT37</b><p class="hint" style="margin:6px 0 0">Chọn file báo cáo kết quả thanh toán vốn đầu tư công theo mẫu <b>TT37 (Biểu 01b/TTKHN)</b>. Hệ thống chỉ lấy số liệu của <b>'+esc(S.pgd||'phòng mình')+'</b>, kiểm tra <b>thông tin dự án trong Danh mục dùng chung</b>, rồi xuất Excel 9 cột giống báo cáo đánh giá KPI (tổng cộng · kéo dài · năm này; thanh toán KLHT · tạm ứng). File chỉ dùng để lập báo cáo, <b>không lưu vào hệ thống</b>.</p></div>'+
    '<div class="expb"><input type="file" id="kpfF" accept=".xlsx" style="display:none"><button class="pri" id="kpfB">📂 Chọn file TT37 (.xlsx)</button><span id="kpfN" class="hint">'+(KPF.ten?esc(KPF.ten):'Chưa chọn file')+'</span> <button id="kpfX"'+(kt&&kt.ok&&!KPF.dang?'':' disabled')+'>⬇ Xuất Excel theo chủ đầu tư</button>'+(KPF.b64?' <button id="kpfK"'+(KPF.dang?' disabled':'')+'>🔄 Kiểm tra lại</button>':'')+'</div>';
+  h+='<div style="margin-top:10px;font-size:14px"><b>Mức chi tiết khi xuất:</b> <label style="margin:0 12px"><input type="radio" name="kpfM" value="0"'+(KPF.ct?'':' checked')+'> Theo chủ đầu tư (gộp đơn vị trực thuộc vào chủ đầu tư lớn)</label><label><input type="radio" name="kpfM" value="1"'+(KPF.ct?' checked':'')+'> Chi tiết đến chủ đầu tư trực thuộc</label></div>';
   if(KPF.dang)h+='<p class="hint" style="margin-top:10px">⏳ Đang đọc file và kiểm tra thông tin dự án...</p>';
   if(kt){
     var tb=function(rs,cs){return '<div style="overflow:auto;max-height:340px;margin-top:8px"><table class="tbl" style="width:100%"><thead><tr><th>Mã DA</th><th>Tên dự án</th><th>'+cs+'</th></tr></thead><tbody>'+rs.map(function(x){return '<tr><td>'+esc(x.ma)+'</td><td>'+esc(x.ten||'')+'</td><td>'+esc(x.loai?x.loai.join('; '):(x.lk!=null?'Lũy kế '+Number(x.lk).toLocaleString('vi-VN',{maximumFractionDigits:1})+' triệu':''))+'</td></tr>'}).join('')+'</tbody></table></div>'};
@@ -985,7 +986,8 @@ function drawKpf(){var m=$('main'),kt=KPF.kt,h='';
     var fr=new FileReader();fr.onload=function(){var u=new Uint8Array(fr.result),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));KPF.b64=btoa(s);KPF.ten=fl.name;inp.value='';kpfKiem()};fr.readAsArrayBuffer(fl)};
   if($('kpfK'))$('kpfK').onclick=kpfKiem;
   if($('kpfDm'))$('kpfDm').onclick=function(){DM.sub='ht';DM.cbL='';show('dm')};
-  $('kpfX').onclick=function(){var b=this;xuat(function(){return run('kpiTuFile',S.token,KPF.ten,KPF.b64)},b,'xlsx')};
+  $('kpfX').onclick=function(){var b=this;xuat(function(){return run('kpiTuFile',S.token,KPF.ten,KPF.b64,KPF.ct?1:0)},b,'xlsx')};
+  [].forEach.call(m.querySelectorAll('input[name=kpfM]'),function(r){r.onchange=function(){KPF.ct=r.value==='1'?1:0}});
 }
 /* ===== Thanh in PDF / xuất Excel đặt ngay tại từng biểu ===== */
 var NAMEB={b01:'B01',b02:'B02',b03a:'B03(21-25)',b03b:'B03(26-30)'};
