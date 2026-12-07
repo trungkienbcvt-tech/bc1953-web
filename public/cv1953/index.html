@@ -922,7 +922,7 @@ function onlPing(){if(!S.token)return;run('hienDien',S.token).then(function(r){v
   window.hmTick=tick;tick();setInterval(tick,5000)})();
 
 function tbChoDong(){var o=document.getElementById('tbcho');if(o)o.remove()}
-function tbCho(){if(!S.token||S.vt!=='TH'||S.vaiNv||S._tbBusy)return;pushInit();if($('modal')&&$('modal').style.display==='flex')return;S._tbBusy=1;
+function tbCho(){if(!S.token||S.vt!=='TH'||S.vaiNv||S._tbBusy||hdRanh())return;pushInit();if($('modal')&&$('modal').style.display==='flex')return;S._tbBusy=1;
   run('thongBaoCho',S.token).then(function(d){S._tbBusy=0;if(!d||!d.ap)return;var sig=[d.cdt,d.tt,d.ten,d.gy].join('-'),old='';try{old=sessionStorage.getItem('tbcho')||''}catch(e){}
     if(!d.tong){try{sessionStorage.setItem('tbcho','')}catch(e){}tbChoDong();return}
     var cu=old.split('-').map(Number),moi=[d.cdt,d.tt,d.ten,d.gy];if(old&&!moi.some(function(v,i){return v>(cu[i]||0)}))return;   // chỉ báo lại khi có thêm đơn mới
@@ -935,9 +935,12 @@ function tbCho(){if(!S.token||S.vt!=='TH'||S.vaiNv||S._tbBusy)return;pushInit();
     document.body.appendChild(o);$('tbX').onclick=tbChoDong;
     o.onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;var g=b.getAttribute('data-g');tbChoDong();if(g==='cdt')show('cdt');else if(g==='gy'){if(typeof gyMo==='function')gyMo();else show('home')}else{DM.sub='ht';DM.cbL='';show('dm')}}
   }).catch(function(){S._tbBusy=0})}
-setInterval(tbCho,60000);setTimeout(tbCho,5000);
+setInterval(tbCho,180000);setTimeout(tbCho,5000);
 // Tự cập nhật khi Phòng NV2 duyệt chủ đầu tư trực thuộc / tên dự án: không cần thoát ra vào lại
-function pbTick(){if(!S.token||document.hidden||S._pbBusy)return;S._pbBusy=1;
+// Chỉ hỏi máy chủ khi người dùng còn thao tác (tối đa 5 phút không chạm chuột/phím thì tạm nghỉ); thao tác lại thì hỏi ngay
+window._hdLuc=Date.now();(function(){var m=0;function h(){var n=Date.now(),ngu=n-window._hdLuc>300000;window._hdLuc=n;if(ngu&&n-m>5000){m=n;try{setTimeout(pbTick,300)}catch(e){}}}['mousemove','keydown','click','touchstart','scroll'].forEach(function(e){window.addEventListener(e,h,{passive:true,capture:true})});document.addEventListener('visibilitychange',function(){if(!document.hidden)h()})})();
+function hdRanh(){return document.hidden||Date.now()-(window._hdLuc||0)>300000}
+function pbTick(){if(!S.token||hdRanh()||S._pbBusy)return;S._pbBusy=1;
   run('dmPhienBan',S.token).then(function(r){S._pbBusy=0;if(!r||!r.v)return;var cu=S._pb;S._pb=r.v;if(!cu||cu===r.v)return;
     var mo=$('modal')&&$('modal').style.display==='flex';
     run('dmTuyChon',S.token).then(function(o){DM.opt=o}).catch(function(){});   // danh sách chủ đầu tư trực thuộc mới: dùng ngay cả khi đang mở form
@@ -945,7 +948,7 @@ function pbTick(){if(!S.token||document.hidden||S._pbBusy)return;S._pbBusy=1;
     toast('Dữ liệu vừa được cập nhật',2500);
     if(S.tab==='home'){S._hm=null;show('home')}else if(S.tab==='dm'){DM.opt=null;dmDxLoad();show('dm')}else if(S.tab==='cdt'){drawCdt()}})
   .catch(function(){S._pbBusy=0})}
-setInterval(pbTick,60000);setTimeout(pbTick,3000);
+setInterval(pbTick,120000);setTimeout(pbTick,3000);
 function nbDuyet(){var e=$('cvNotice');if(!e)return;e.className='';e.innerHTML='';
   if(S.vaiNv&&S.vai==='th'&&S.nvPend){e.className='cvn';e.innerHTML='<span>🔔 Có <b>1 báo cáo của Phòng Nghiệp vụ 2 đợi Lãnh đạo phòng phê duyệt</b> – kỳ '+esc(S.ky||'')+'.</span><button>Chuyển sang phần Phòng NV2 để duyệt</button>';e.onclick=function(){setVai('nv').then(function(){drawTabs();show('tq')}).catch(function(){})};return}
   if(S.vt!=='PGD'||!S.info||!S.wf||!S.wf.list)return;var cv=S.info.cv,me=S.wf.list.filter(function(x){return x.pgd===S.pgd})[0];if(!me)return;
