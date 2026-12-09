@@ -239,3 +239,11 @@ tr.click{cursor:pointer} tr.click:hover td{background:#f2f6fb} tr.chon td{backgr
 .tbl.ch-bang td.ten{max-width:340px;white-space:normal;min-width:240px}
 .tbl.ch-bang td.nxc{min-width:300px}
 .tbl.ch-bang td.lechct{background:#fde2e2!important;font-weight:700;color:#a61b1b}
+/* Mẫu 03/QTNĐ từ TT85 */
+.dmk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:8px 0 12px}
+.dmk>div{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+.dmk b{display:block;font-size:22px;line-height:1.2;color:var(--navy,#0b2f57)}
+.dmk span{font-size:12px;color:var(--muted)}
+.tbl.q3 thead th{font-size:11px;font-weight:600;min-width:84px;vertical-align:middle}
+.tbl.q3 thead th:nth-child(2){min-width:300px}
+.tbl.q3 tr.l0 td{background:#f6f8fb}

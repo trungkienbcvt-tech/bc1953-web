@@ -4,9 +4,10 @@ import * as E from './engine.js';
 import * as B5 from './b501.js';
 import * as DTE from './dt.js';
 import * as CH from './cham.js';
+import * as Q3 from './qt03.js';
 
-const TABS = { b5: 'B5-01 ↔ Thông tư 37', b585: 'B5-01 ↔ Thông tư 85', tt3785: 'Thông tư 37 ↔ Thông tư 85', dtkb: 'Thông tư 85 ↔ ĐTKB-GD', dbhc: 'Mã địa bàn hành chính', cham: 'Chấm số liệu theo MLNS' };
-const ICON_TAB = { b5: '🔍', b585: '🔎', tt3785: '🔁', dtkb: '🧾', dbhc: '📍', cham: '✅' };
+const TABS = { b5: 'B5-01 ↔ Thông tư 37', b585: 'B5-01 ↔ Thông tư 85', tt3785: 'Thông tư 37 ↔ Thông tư 85', dtkb: 'Thông tư 85 ↔ ĐTKB-GD', dbhc: 'Mã địa bàn hành chính', cham: 'Chấm số liệu theo MLNS', qt03: 'Mẫu 03/QTNĐ từ TT85' };
+const ICON_TAB = { b5: '🔍', b585: '🔎', tt3785: '🔁', dtkb: '🧾', dbhc: '📍', cham: '✅', qt03: '📑' };
 const S = { tab: TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'b5', cdt: [] };
 const tabsCua = () => TABS;
 const coXuat = () => true;
@@ -83,7 +84,7 @@ function khung() {
 function show() {
   document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   const v = view();
-  try { ({ b5: viewB501, b585: viewB501, tt3785: viewTT3785, dtkb: viewDTKB, dbhc: viewDBHC, cham: viewCham })[S.tab](v); } catch (e) { fail(e); }
+  try { ({ b5: viewB501, b585: viewB501, tt3785: viewTT3785, dtkb: viewDTKB, dbhc: viewDBHC, cham: viewCham, qt03: viewQt03 })[S.tab](v); } catch (e) { fail(e); }
 }
 window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS[t] && t !== S.tab) { S.tab = t; show(); } });
 
@@ -773,6 +774,127 @@ async function xuatCham(f, kq, st, chiLoi) {
   }
   const buf = await wb.xlsx.writeBuffer();
   await luuFile(buf, `Cham so lieu so du${f.ky ? ' den ' + f.ky.den.replace(/\//g, '.') : ''}.xlsx`);
+}
+
+
+// ---- MẪU SỐ 03/QTNĐ THEO CHỦ ĐẦU TƯ TỪ FILE TT85 (Biểu 03KBQT); chủ đầu tư lấy từ Danh mục dự án của BCĐT-TQ (bcdttq.vercel.app)
+const BCDTTQ = 'https://bcdttq.vercel.app/';
+const Q3S = { kq: null, ten: '', dm: null, luc: 0, kt: null, dang: '', phong: '*', cdt: '*', lon: false, xem: false };
+const q3Pgd = () => new Set(Q3S.phong === '*' ? Q3S.kq.khoi.map(k => k.pgd) : [Q3S.phong]);
+async function q3Tra(v) {
+  const st = Q3S; st.dang = 'Đang tra thông tin dự án trong Danh mục dự án (BCĐT-TQ)…'; st.kt = null; viewQt03(v);
+  try {
+    const ma = [...new Set(st.kq.dong.filter(d => Q3.coSo(d.v)).map(d => d.ma))];
+    const r = await Q3.traDanhMuc(ma); st.dm = r.da || {}; st.luc = r.luc || Date.now(); st.kt = Q3.kiem(st.kq, st.dm, q3Pgd());
+  } catch (e) { st.dm = null; fail(new Error('Không tra được Danh mục dự án trên BCĐT-TQ: ' + (e.message || e))); }
+  st.dang = ''; viewQt03(v);
+}
+function viewQt03(v) {
+  const st = Q3S, kq = st.kq, kt = st.kt;
+  v.innerHTML = `<div class="card dc-gon no-print"><h2>📑 Mẫu số 03/QTNĐ theo chủ đầu tư từ báo cáo TT85</h2>
+    <p class="muted small" style="margin:4px 0 6px">Tải báo cáo THBC theo <b>Thông tư 85 – Biểu 03KBQT</b> (tổng hợp theo đơn vị và chi tiết dự án). Mã dự án được xếp vào chủ đầu tư theo <b>Danh mục dự án</b> trên <a href="${BCDTTQ}" target="_blank" rel="noopener">BCĐT-TQ</a>, rồi lập <b>Mẫu số 03/QTNĐ</b> (Thông tư 91/2025/TT-BTC) cho từng chủ đầu tư. File Excel chỉ xử lý trên máy bạn; chỉ danh sách mã dự án được gửi đi để tra Danh mục.</p>
+    ${dongDC('Nguồn số liệu', `${kq ? `<span class="dc-chip ok">✓ <b>Báo cáo TT85</b> <span>${esc(st.ten)}${kq.den ? ` · ${esc(kq.tu)} – ${esc(kq.den)}` : ''} · ${kq.khoi.length} khối KBNN · ${fmtDong(new Set(kq.dong.map(d => d.ma)).size)} dự án</span></span>` : '<span class="dc-chip no">○ <b>Báo cáo TT85 (Biểu 03KBQT)</b> <span>chưa tải file</span></span>'}
+      <label class="btn small primary">📂 Tải file TT85…<input type="file" id="q3f" accept=".xls,.xlsx" hidden></label>`)}
+    ${kq ? dongDC('Danh mục dự án', `${st.dm ? `<span class="dc-chip ok">✓ <b>BCĐT-TQ</b> <span>đã tra ${fmtDong(Object.keys(st.dm).length)} mã lúc ${esc(ngay(st.luc))}</span></span>` : '<span class="dc-chip no">○ <b>BCĐT-TQ</b> <span>chưa tra</span></span>'}
+      <button class="btn small" id="q3k" ${st.dang ? 'disabled' : ''}>🔄 Kiểm tra lại</button> <a class="btn small" href="${BCDTTQ}" target="_blank" rel="noopener">↗ Mở Danh mục dự án (BCĐT-TQ)</a>`) : ''}
+    ${kq && kq.khoi.length > 1 ? dongDC('Phòng', `<select id="q3p" class="dc-sel"><option value="*">Tất cả các khối KBNN trong file (${kq.khoi.length})</option>${kq.khoi.map(k => `<option value="${esc(k.pgd)}" ${st.phong === k.pgd ? 'selected' : ''}>${esc(k.ma)} – ${esc(k.pgd)}</option>`).join('')}</select>`) : ''}
+  </div><div id="q3kq"></div>`;
+  v.querySelector('#q3f').addEventListener('change', async e => {
+    const fl = e.target.files[0]; e.target.value = ''; if (!fl) return;
+    try {
+      const XLSX = await loadXLSX(), wb = XLSX.read(await fl.arrayBuffer(), { type: 'array' });
+      const n = wb.SheetNames.find(x => /BaoCao|03KBQT|TT85/i.test(x)) || wb.SheetNames[0];
+      st.kq = Q3.phanTich(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null, raw: true }));
+      st.ten = fl.name; st.phong = '*'; st.cdt = '*'; st.xem = false; st.dm = null;
+      toast(`Đã đọc ${fmtDong(st.kq.dong.length)} dòng dự án của ${st.kq.khoi.length} khối KBNN.`, 'ok'); q3Tra(v);
+    } catch (err) { fail(err); }
+  });
+  v.querySelector('#q3k')?.addEventListener('click', () => q3Tra(v));
+  v.querySelector('#q3p')?.addEventListener('change', e => { st.phong = e.target.value; st.cdt = '*'; st.xem = false; if (st.dm) st.kt = Q3.kiem(kq, st.dm, q3Pgd()); viewQt03(v); });
+  const box = v.querySelector('#q3kq');
+  if (!kq) { box.innerHTML = '<div class="card"><p class="muted" style="margin:0">Bấm <b>📂 Tải file TT85…</b> ở trên để bắt đầu.</p></div>'; return; }
+  if (st.dang) { box.innerHTML = `<div class="card"><div class="loading">${esc(st.dang)}</div></div>`; return; }
+  if (!kt) { box.innerHTML = '<div class="card"><div class="warnbox">Chưa tra được Danh mục dự án. Bấm <b>🔄 Kiểm tra lại</b>.</div></div>'; return; }
+  const bang = (rs, cs) => `<div class="tbl-wrap" style="max-height:340px"><table class="tbl ss"><thead><tr><th>Mã DA</th><th>Tên dự án</th><th>${cs}</th></tr></thead><tbody>${rs.map(x => `<tr><td class="c">${esc(x.ma)}</td><td>${esc(x.ten || '')}</td><td class="small">${esc(x.loai ? x.loai.join('; ') : 'Lũy kế đến hết năm trước ' + fmtDong(x.lk) + ' đồng')}</td></tr>`).join('')}</tbody></table></div>`;
+  const ds = Q3.dsCdt(kq, st.dm, q3Pgd(), st.lon); if (st.cdt !== '*' && !ds.some(c => c.ten === st.cdt)) st.cdt = '*';
+  let h = `<div class="card"><div class="dc-kq-dau"><h3>Kiểm tra thông tin dự án</h3></div>
+    <div class="dmk"><div><b>${esc(kq.den || '—')}</b><span>Số liệu đến ngày (năm ${esc(kq.nam)})</span></div><div><b>${fmtDong(kt.soDa)}</b><span>Dự án có số liệu</span></div><div><b style="color:${kt.vanDe.length ? '#b91c1c' : '#15803d'}">${kt.vanDe.length}</b><span>Cần hoàn thiện (bắt buộc)</span></div><div><b>${ds.length}</b><span>Chủ đầu tư</span></div><div><b>${kt.chuaCo.length}</b><span>Chưa có trong danh mục</span></div></div>`;
+  if (kt.vanDe.length) h += `<div class="warnbox"><b>⚠ Đơn vị chưa hoàn thiện thông tin chủ đầu tư của ${kt.vanDe.length} dự án trong Danh mục dự án. Vui lòng hoàn thiện trước khi xem báo cáo Mẫu 03.</b><br>
+      <span class="small">Vào <a href="${BCDTTQ}" target="_blank" rel="noopener"><b>BCĐT-TQ → Danh mục dự án</b></a> (mục Hoàn thiện) để bổ sung, xong quay lại bấm <b>🔄 Kiểm tra lại</b>.</span>${bang(kt.vanDe, 'Thông tin cần hoàn thiện')}</div>`;
+  else h += `<div class="okbox">✓ Thông tin chủ đầu tư của các dự án đã đủ. Chọn chủ đầu tư để xem hoặc xuất Mẫu 03.</div>
+    <div class="bar"><label style="min-width:360px">Chủ đầu tư<select id="q3c"><option value="*">Tất cả chủ đầu tư – mỗi chủ đầu tư một sheet (${ds.length})</option>${ds.map(c => `<option value="${esc(c.ten)}" ${st.cdt === c.ten ? 'selected' : ''}>${esc(c.ten)}${c.lon ? ' – thuộc ' + esc(c.lon) : ''} (${c.so} dự án)</option>`).join('')}</select></label>
+      <label class="chk" style="align-self:flex-end"><input type="checkbox" id="q3l" ${st.lon ? 'checked' : ''}> Gộp đơn vị trực thuộc vào chủ đầu tư lớn</label>
+      <div class="actions" style="margin:0;align-self:flex-end"><button class="btn" id="q3xem">👁 Xem báo cáo</button><button class="btn primary" id="q3x">⬇ Xuất Excel Mẫu 03/QTNĐ</button></div></div>
+    <p class="small muted">Cột 5–20 lấy từ cột 6–21 của TT85; cột 21 (nộp hoàn trả theo kết luận thanh tra, KTNN) không có trên TT85 nên để trống; cột 22–24 tính theo công thức của mẫu. Dự án có “Chương trình mục tiêu” trong Danh mục được xếp vào mục B.</p>`;
+  if (kt.chuaCo.length) h += `<div class="warnbox"><b>Dự án chưa có trong Danh mục dự án (${kt.chuaCo.length}):</b> báo Phòng Nghiệp vụ 2 bổ sung trên BCĐT-TQ. Các dự án này chưa được tính vào chủ đầu tư nào.${bang(kt.chuaCo, 'Số liệu trong file')}</div>`;
+  h += '</div>';
+  if (kt.ok && st.xem) { const c = st.cdt === '*' ? { ten: 'Tất cả chủ đầu tư (' + ds.length + ')', dong: ds.flatMap(x => x.dong) } : ds.find(x => x.ten === st.cdt); if (c) h += q3XemHtml(c, kq); }
+  box.innerHTML = h;
+  box.querySelector('#q3c')?.addEventListener('change', e => { st.cdt = e.target.value; if (st.xem) viewQt03(v); });
+  box.querySelector('#q3l')?.addEventListener('change', e => { st.lon = e.target.checked; st.cdt = '*'; viewQt03(v); });
+  box.querySelector('#q3xem')?.addEventListener('click', () => { st.xem = true; viewQt03(v); box.querySelector('#q3bang')?.scrollIntoView({ behavior: 'smooth' }); });
+  box.querySelector('#q3x')?.addEventListener('click', async ev => { const b = ev.currentTarget; b.disabled = true; try { await q3Xuat(kq, ds, st); } catch (e) { fail(e); } b.disabled = false; });
+}
+// Lưới tiêu đề 5 dòng → HTML có rowspan/colspan
+const q3Col = c => c.charCodeAt(0) - 65;
+function q3HeadHtml() {
+  const g = Array.from({ length: 5 }, () => Array(24).fill(null));
+  Q3.HD.forEach(([a, t, b]) => { const r0 = +a.slice(1) - 1, c0 = q3Col(a[0]), r1 = +b.slice(1) - 1, c1 = q3Col(b[0]); for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) g[r][c] = 'x'; g[r0][c0] = { t, rs: r1 - r0 + 1, cs: c1 - c0 + 1 }; });
+  return g.map(r => '<tr>' + r.map(c => c && c !== 'x' ? `<th${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}${c.cs > 1 ? ` colspan="${c.cs}"` : ''}>${esc(c.t)}</th>` : '').join('') + '</tr>').join('') + '<tr>' + Q3.SO_TT.map(t => `<th class="small">${t}</th>`).join('') + '</tr>';
+}
+function q3XemHtml(c, kq) {
+  const rows = Q3.dongMau(Q3.nhomMau(c.dong, Q3S.dm)), so = x => Math.abs(x) < 0.5 ? '' : fmtDong(x);
+  return `<div class="card" id="q3bang"><div class="dc-kq-dau"><h3>Mẫu số 03/QTNĐ – ${esc(c.ten)}</h3><span class="small muted">Năm ngân sách ${esc(kq.nam)}${kq.den ? ' · số liệu đến ' + esc(kq.den) : ''} · đơn vị: đồng</span></div>
+    <div class="tbl-wrap tall"><table class="tbl ss q3"><thead>${q3HeadHtml()}</thead><tbody>${rows.map(r => `<tr class="${r.k === 'dam' ? 'l0' : ''}"><td class="c">${esc(r.stt)}</td><td class="${r.k === 'nghieng' ? 'muted small' : ''}" style="min-width:300px${r.k === 'nghieng' ? ';font-style:italic' : ''}">${r.k === 'dam' ? '<b>' + esc(r.nd) + '</b>' : esc(r.nd)}</td><td class="c">${esc(r.c)}</td><td class="c">${esc(r.d)}</td>${r.v ? r.v.map(x => `<td class="num">${so(x)}</td>`).join('') : '<td></td>'.repeat(20)}</tr>`).join('')}</tbody></table></div></div>`;
+}
+async function q3Xuat(kq, ds, st) {
+  const ExcelJS = await loadExcelJS(), wb = new ExcelJS.Workbook(), dung = new Set();
+  const ten = t => { let n = String(t).replace(/[\\/?*[\]:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28) || 'CDT', k = 2; const g = n; while (dung.has(n.toLowerCase())) n = g.slice(0, 25) + ' (' + k++ + ')'; dung.add(n.toLowerCase()); return n; };
+  const ds2 = st.cdt === '*' ? ds : ds.filter(c => c.ten === st.cdt);
+  if (!ds2.length) throw new Error('Chưa chọn được chủ đầu tư có số liệu.');
+  const donVi = st.phong === '*' ? (kq.khoi.length === 1 ? kq.khoi[0].pgd : 'KBNN khu vực VIII') : st.phong;
+  if (st.cdt === '*' && ds2.length > 1) q3Sheet(wb, ten('Tong hop'), { ten: 'Tất cả chủ đầu tư (' + ds2.length + ')', dong: ds2.flatMap(c => c.dong) }, kq, donVi);
+  ds2.forEach(c => q3Sheet(wb, ten(c.ten), c, kq, donVi));
+  const goc = (st.cdt === '*' ? 'Tat ca CDT' : st.cdt).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 50);
+  await luuFile(await wb.xlsx.writeBuffer(), `Mau_03_QTND_${goc}${kq.den ? '_' + kq.den.replace(/\//g, '.') : ''}.xlsx`);
+}
+function q3Sheet(wb, tenSh, c, kq, donVi) {
+  const ws = wb.addWorksheet(tenSh, { pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.3, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 } }, headerFooter: { oddFooter: '&C&P / &N' } });
+  const F = (o = {}) => ({ name: 'Times New Roman', size: 11, ...o }), VIEN = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+  const o = (ref, v, font, al) => { const x = ws.getCell(ref); x.value = v; x.font = F(font); x.alignment = { vertical: 'middle', wrapText: true, ...(al || {}) }; return x; };
+  const gop = (a, b) => ws.mergeCells(a + ':' + b);
+  o('A1', 'KHO BẠC NHÀ NƯỚC KHU VỰC VIII', { bold: true }, { horizontal: 'center' }); gop('A1', 'D1');
+  o('T1', 'Mẫu số 03/QTNĐ', { bold: true }, { horizontal: 'center' }); gop('T1', 'X1');
+  o('A2', String(donVi).toUpperCase(), { bold: true, underline: true }, { horizontal: 'center' }); gop('A2', 'D2');
+  o('T2', '(Kèm theo Thông tư số 91/2025/TT-BTC ngày 26 tháng 9 năm 2025 của Bộ trưởng Bộ Tài chính)', { italic: true, size: 10 }, { horizontal: 'center' }); gop('T2', 'X2'); ws.getRow(2).height = 32;
+  o('A4', 'BÁO CÁO CHI TIẾT QUYẾT TOÁN VỐN ĐẦU TƯ CÔNG NGUỒN NGÂN SÁCH NHÀ NƯỚC THEO NĂM NGÂN SÁCH ' + kq.nam, { bold: true, size: 14 }, { horizontal: 'center' }); gop('A4', 'X4'); ws.getRow(4).height = 22;
+  o('A5', 'Chủ đầu tư: ' + c.ten, { bold: true, size: 12 }, { horizontal: 'center' }); gop('A5', 'X5');
+  o('A6', `(Lập từ báo cáo THBC theo Thông tư 85 – Biểu 03KBQT${kq.tu || kq.den ? ', số liệu' + (kq.tu ? ' từ ngày ' + kq.tu : '') + (kq.den ? ' đến ngày ' + kq.den : '') : ''})`, { italic: true, size: 10 }, { horizontal: 'center' }); gop('A6', 'X6');
+  o('S7', 'Đơn vị tính: đồng', { italic: true, size: 10 }, { horizontal: 'right' }); gop('S7', 'X7');
+  const R0 = 8;
+  for (let r = R0; r < R0 + 6; r++) for (let k = 0; k < 24; k++) { const x = ws.getCell(r, k + 1); x.border = VIEN; x.font = F({ bold: r < R0 + 5, size: r < R0 + 5 ? 10 : 9 }); x.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; }
+  Q3.HD.forEach(([a, t, b]) => { const ra = R0 - 1 + +a.slice(1), rb = R0 - 1 + +b.slice(1); ws.getCell(a[0] + ra).value = t; if (a[0] + ra !== b[0] + rb) gop(a[0] + ra, b[0] + rb); });
+  Q3.SO_TT.forEach((t, k) => { ws.getCell(R0 + 5, k + 1).value = t; });
+  [30, 24, 24, 70, 84].forEach((hh, i) => { ws.getRow(R0 + i).height = hh; });
+  Q3.dongMau(Q3.nhomMau(c.dong, Q3S.dm)).forEach(r => {
+    const row = ws.addRow([r.stt === '' ? null : r.stt, r.nd, r.c || null, r.d || null, ...(r.v ? r.v.map(x => Math.abs(x) < 0.5 ? null : Math.round(x)) : Array(20).fill(null))]);
+    row.eachCell({ includeEmpty: true }, (x, k) => {
+      if (k > 24) return; x.border = VIEN;
+      x.font = F({ bold: r.k === 'dam', italic: r.k === 'nghieng', size: r.k === 'thuong' ? 10.5 : 11 });
+      x.alignment = k === 2 ? { vertical: 'middle', wrapText: true, indent: r.k === 'thuong' ? 1 : 0 } : (k <= 4 ? { horizontal: 'center', vertical: 'middle', wrapText: true } : { vertical: 'middle' });
+      if (k > 4) x.numFmt = '#,##0;-#,##0;""';
+    });
+  });
+  const r1 = ws.rowCount + 2;
+  o('B' + r1, 'Ghi chú: (1) Số liệu cột 5–20, 22–24 lấy từ báo cáo THBC Thông tư 85 (Biểu 03KBQT); cột 21 không có trên TT85, bổ sung nếu có. (2) Dự án xếp vào chủ đầu tư theo Danh mục dự án dùng chung (BCĐT-TQ); dự án thuộc CTMT QG xếp vào mục B.', { italic: true, size: 10 }); gop('B' + r1, 'X' + r1); ws.getRow(r1).height = 30;
+  o('B' + (r1 + 2), 'NGƯỜI LẬP BIỂU', { bold: true }, { horizontal: 'center' });
+  o('P' + (r1 + 1), '..., ngày ... tháng ... năm ...', { italic: true }, { horizontal: 'center' }); gop('P' + (r1 + 1), 'W' + (r1 + 1));
+  o('P' + (r1 + 2), 'THỦ TRƯỞNG ĐƠN VỊ', { bold: true }, { horizontal: 'center' }); gop('P' + (r1 + 2), 'W' + (r1 + 2));
+  o('B' + (r1 + 3), '(Ký, ghi rõ họ tên)', { italic: true }, { horizontal: 'center' });
+  o('P' + (r1 + 3), '(Ký, ghi rõ họ tên, chức vụ và đóng dấu)', { italic: true }, { horizontal: 'center' }); gop('P' + (r1 + 3), 'W' + (r1 + 3));
+  [6, 46, 9, 10, ...Array(20).fill(14.5)].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  ws.views = [{ state: 'frozen', xSplit: 2, ySplit: R0 + 5 }];
+  ws.pageSetup.printTitlesRow = `${R0}:${R0 + 5}`;
 }
 
 
