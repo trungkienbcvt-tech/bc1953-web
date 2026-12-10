@@ -335,7 +335,9 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       const T37 = require('../lib/tt37'), sv = T37._docFile, kqg = { khoi: [{ pgd: 'Phòng giao dịch 20', tong: [30, 0, 0, 0, 0], da: { 111: { ma: '111', ten: 'A', v: [10, 1, 2, 3, 4], kh: [0, 0] } } }, { pgd: 'Phòng giao dịch 21', tong: [20, 0, 0, 0, 0], da: { 222: { ma: '222', ten: 'B', v: [20, 0, 0, 0, 0], kh: [0, 0] } } }], lech: [], loi: [], ngay: '2026-11-16' };
       M.api.goi = async (fn) => { if (fn === 'cv_dm_ban_do') return [['111', 'A', mauT, mauT, 'Phòng giao dịch số 20'], ['222', 'B', mauT, mauT, 'Phòng giao dịch số 21']]; if (fn === 'cv_dm_cdt_ten') return { ten: [mauT], lon: [mauT], tt: {} }; return { ok: true }; };
       process.env.TONGHOP_KHOA = 'k'; M._reset && M._reset(); T37._docFile = () => kqg;
-      await assert.rejects(() => X.xuatKpiTuFile(th, 'a', 'eA=='), /phòng giao dịch/);
+      await assert.rejects(() => X.xuatKpiTuFile(th, 'a', 'eA==', 0, 'Phòng giao dịch 99'), /không có khối số liệu/);
+      const oth = await X.xuatKpiTuFile(th, 'a', 'eA==', 0, 'Phòng giao dịch 20'); assert(oth.soDong === 1 && /PGD_20/.test(oth.name), 'THBC chọn một phòng');
+      const otc = await X.xuatKpiTuFile(th, 'a', 'eA==', 0, '*'); assert(otc.soDong === 2 && /Toàn_tỉnh/.test(otc.name), 'THBC chọn tất cả các phòng');
       const o = await X.xuatKpiTuFile(p20, 'a', 'eA=='); assert(o.b64.length > 500 && o.soDong === 1 && /PGD_20/.test(o.name), 'chỉ số liệu của phòng 20');
       { const K2 = require('../lib/kpi'), BT2 = require('../lib/bieutong'), DM2 = require('../lib/dmcdt.json'), P = 'Phòng giao dịch 20';
         const ls = DM2.filter((o) => !o.kids && o.ten && o.c === P).slice(-2); assert.strictEqual(ls.length, 2);
