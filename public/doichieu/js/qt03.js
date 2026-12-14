@@ -32,14 +32,14 @@ export function phanTich(rows) {
   const laNguon = r => r && !A(r) && B(r) && !MA(r) && !/^\d{3} - /.test(B(r)) && !/^\d+ - Ngân sách cấp/i.test(B(r)) && !/^(NGƯỜI LẬP|\()/i.test(B(r));
   const sau = i => { for (let j = i + 1; j < rows.length; j++) { const r = rows[j] || []; if (A(r) || B(r)) return r; } return null; };
   const vec = (r, k0) => Array.from({ length: SO_COT }, (_, k) => n0(r[k0 + k]) * heSo);
-  const khoi = [], dong = [], loi = []; let cur = null, nguonLon = '', chuong = null, nguon = '', nganh = null;
+  const khoi = [], dong = [], loi = []; let cur = null, kh = '', nguonLon = '', chuong = null, nguon = '', nganh = null;
   for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i] || [], a = A(r), b = B(r), ma = MA(r);
     if (!a && !b) continue;
-    if (/^\d{4}$/.test(a) && /KBNN/i.test(b)) { cur = { ma: a, pgd: pgdCua(b), ten: b, tong: vec(r, c0) }; khoi.push(cur); nguonLon = nguon = ''; chuong = nganh = null; continue; }
+    if (/^\d{4}$/.test(a) && /KBNN/i.test(b)) { cur = { ma: a, pgd: pgdCua(b), ten: b, tong: vec(r, c0) }; khoi.push(cur); kh = nguonLon = nguon = ''; chuong = nganh = null; continue; }
     if (!cur) continue;
-    if (ma) { dong.push({ ma, ten: b.replace(/^\S+\s*-\s*/, ''), pgd: cur.pgd, kb: cur.ma, nguonLon, chuong, nguon, nganh, v: vec(r, c0), tt85: [n0(r[c0 + 16]) * heSo, n0(r[c0 + 17]) * heSo] }); continue; }
-    if (/^[AB]$/.test(a)) { nguonLon = nguon = ''; chuong = nganh = null; continue; }
+    if (ma) { dong.push({ ma, ten: b.replace(/^\S+\s*-\s*/, ''), pgd: cur.pgd, kb: nf(r[2]) || cur.ma, tmdt: n0(r[cMa + 1]) * heSo, kh, nguonLon, chuong, nguon, nganh, v: vec(r, c0), tt85: [n0(r[c0 + 16]) * heSo, n0(r[c0 + 17]) * heSo] }); continue; }
+    if (/^[AB]$/.test(a)) { kh = a; nguonLon = nguon = ''; chuong = nganh = null; continue; }
     if (/^(I|II|III|IV)$/.test(a)) { nguonLon = b; nguon = ''; chuong = nganh = null; continue; }
     if (/^\d+ - Ngân sách cấp/i.test(b)) { nguon = ''; chuong = nganh = null; continue; }
     if (/^\d{3}$/.test(a)) { if (laNguon(sau(i))) { chuong = { ma: a, ten: b }; nguon = ''; nganh = null; } else nganh = { ma: a, ten: b }; continue; }
@@ -139,3 +139,57 @@ export const HD = [
   ['X1', 'Lũy kế số vốn đã giải ngân từ khởi công đến hết năm quyết toán', 'X5'],
 ];
 export const SO_TT = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10=11+12', '11', '12', '13', '14=9-10-13', '15', '16=17+18', '17', '18', '19', '20=15-16-19', '21', '22=8+11+17', '23=6-7-8+12+18', '24=5-7+10+16-21'];
+
+// =====================================================================
+//  MẪU SỐ 01/QTNĐ (Thông tư 91/2025/TT-BTC): báo cáo quyết toán của chủ đầu tư – giữ bố cục của TT85:
+//  A. dự án thuộc kế hoạch năm (I ngành, II CTMT QG, III lệnh chi, IV chưa phân bổ, V NSTW bổ sung ngoài KH); A.2 dự án không ghi KH còn dư tạm ứng.
+// =====================================================================
+export function nhomMau01(ds, dm) {
+  const nganhDa = new Map(); ds.forEach(d => { if (d.nganh && !nganhDa.has(d.ma)) nganhDa.set(d.ma, d.nganh); });
+  const moi = () => ({ I: new Map(), II: new Map(), V: new Map() }), A = moi(), A2 = moi(), NG = new Map(), tong = z();
+  const them = (m, k, ten, d) => {
+    let g = m.get(k); if (!g) { g = { ten, v: z(), da: new Map() }; m.set(k, g); } cong(g.v, d.v);
+    let p = g.da.get(d.ma); if (!p) { p = { ma: d.ma, ten: (dm[d.ma] && dm[d.ma].ten) || d.ten, kb: new Set(), tmdt: 0, v: z() }; g.da.set(d.ma, p); }
+    cong(p.v, d.v); if (d.kb) p.kb.add(d.kb); p.tmdt = Math.max(p.tmdt, d.tmdt || 0);   // TMĐT không cộng dồn giữa các dòng nguồn của cùng dự án
+  };
+  ds.forEach(d => {
+    const ng = d.nganh || nganhDa.get(d.ma) || CHUA_NGANH, kNg = ng.ma ? ng.ma + ' - ' + ng.ten : ng.ten, b = dm[d.ma] || {}, K = d.kh === 'B' ? A2 : A;
+    cong(tong, d.v); them(NG, kNg, kNg, d);
+    const ct = String(b.ct || '').split('+').map(s => s.trim()).filter(Boolean);
+    if (ct.length) them(K.II, ct.join('+'), ct.map(c => CTMT_TEN[c] || c).join('; '), d);
+    else if (K === A && /trung ương/i.test(d.nguonLon) && /bổ sung ngoài kế hoạch/i.test(d.nguon)) them(K.V, kNg, kNg, d);
+    else them(K.I, kNg, kNg, d);
+  });
+  const sx = m => [...m.entries()].sort((a, b) => (a[0] === CHUA_NGANH.ten) - (b[0] === CHUA_NGANH.ten) || a[0].localeCompare(b[0], 'vi'));
+  const ra = K => ({ I: sx(K.I), II: sx(K.II), V: sx(K.V) });
+  return { tong, A: ra(A), A2: ra(A2), nganh: sx(NG) };
+}
+// Dòng của Mẫu 01: { stt, nd, c (địa điểm mở TK), d (mã DA), e (TMĐT), v (20 số: cột 6..25) | null, k }; du = ghi đủ 4 dòng vốn trong nước / nước ngoài
+export function dongMau01(g, nam, du = true) {
+  const out = [], dong = (stt, nd, v, k, c = '', d = '', e = null) => out.push({ stt, nd, c, d, e, v: v ? cot24(v) : null, k });
+  const bon = (v, dai, luon) => { if (!du && !luon) return; dong('', 'Vốn trong nước', v || null, 'nghieng'); dong('', 'Vốn nước ngoài, trong đó:', null, 'nghieng'); dong('', dai ? '- Vốn nước ngoài giải ngân theo cơ chế ghi thu, ghi chi' : '- Theo cơ chế ghi thu, ghi chi', null, 'nghieng'); dong('', dai ? '- Vốn nước ngoài giải ngân theo cơ chế tài chính trong nước' : '- Theo cơ chế tài chính trong nước', null, 'nghieng'); };
+  const tongM = ls => ls.length ? ls.reduce((a, [, x]) => cong(a, x.v), z()) : null;
+  const duAn = x => [...x.da.values()].sort((a, b) => a.ma.localeCompare(b.ma)).forEach(p => { dong('', p.ten, p.v, 'thuong', [...p.kb].sort().join(', '), p.ma, p.tmdt || null); bon(p.v, true); });
+  const nhomNg = ls => ls.forEach(([k, x], i) => { dong(i + 1, k, x.v, 'dam'); bon(x.v, true); duAn(x); });
+  const nhomCt = ls => ls.forEach(([, x], i) => { dong(i + 1, x.ten, x.v, 'dam'); duAn(x); });
+  dong('', 'TỔNG SỐ', g.tong, 'dam'); bon(g.tong, false, true);
+  g.nganh.forEach(([k, x], i) => dong(i + 1, k, x.v, 'dam'));
+  const tA = [g.A.I, g.A.II, g.A.V].map(tongM).filter(Boolean).reduce((a, v) => cong(a, v), z());
+  dong('A', `Các dự án thuộc kế hoạch năm ${nam}:`, tA, 'dam');
+  dong('I', 'Vốn đầu tư theo ngành, lĩnh vực:', tongM(g.A.I), 'dam'); nhomNg(g.A.I);
+  dong('II', 'Vốn Chương trình mục tiêu Quốc gia', tongM(g.A.II), 'dam'); bon(tongM(g.A.II), true); nhomCt(g.A.II);
+  dong('III', 'Vốn cấp bằng lệnh chi tiền (nếu có):', null, 'dam');
+  dong('IV', 'Kế hoạch vốn chưa phân bổ hủy bỏ (nếu có)', null, 'dam');
+  dong(1, 'Kế hoạch vốn đầu tư theo ngành, lĩnh vực chưa phân bổ (nếu có):', null, 'thuong'); dong(2, 'Vốn Chương trình mục tiêu Quốc gia chưa phân bổ (nếu có):', null, 'thuong');
+  dong('V', 'Vốn ngân sách trung ương bổ sung ngoài kế hoạch được giao (nếu có)', tongM(g.A.V), 'dam'); g.A.V.forEach(([k, x], i) => { dong(i + 1, k, x.v, 'dam'); duAn(x); });
+  const tA2 = [g.A2.I, g.A2.II].map(tongM).filter(Boolean).reduce((a, v) => cong(a, v), z());
+  dong('A.2', `Các dự án không được ghi kế hoạch năm ${nam} còn dư vốn tạm ứng chưa thu hồi từ các năm trước chuyển sang năm ${nam}:`, tA2, 'dam');
+  dong('I', 'Vốn đầu tư theo ngành, lĩnh vực:', tongM(g.A2.I), 'dam'); nhomNg(g.A2.I);
+  dong('II', 'Vốn Chương trình mục tiêu Quốc gia', tongM(g.A2.II), 'dam'); bon(tongM(g.A2.II), true); nhomCt(g.A2.II);
+  return out;
+}
+// Tiêu đề Mẫu 01: giống Mẫu 03 nhưng cột C là "Địa điểm mở tài khoản", thêm cột E "Tổng mức đầu tư", các cột sau dịch sang phải 1 cột
+const dich = ref => (ref[0] >= 'E' ? String.fromCharCode(ref.charCodeAt(0) + 1) : ref[0]) + ref.slice(1);
+export const HD01 = [['A1', 'Số TT', 'A5'], ['B1', 'Nội dung', 'B5'], ['C1', 'Địa điểm mở tài khoản', 'C5'], ['D1', 'Mã dự án đầu tư', 'D5'], ['E1', 'Tổng mức đầu tư', 'E5']]
+  .concat(HD.filter(([a]) => a[0] >= 'E').map(([a, t, b]) => [dich(a), t, dich(b)]));
+export const SO_TT01 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11=12+13', '12', '13', '14', '15=10-11-14', '16', '17=18+19', '18', '19', '20', '21=16-17-20', '22', '23=9+12+18', '24=7-8-9+13+19', '25=6-8+11+17-22'];
