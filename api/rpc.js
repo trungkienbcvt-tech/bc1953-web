@@ -32,11 +32,20 @@ function quaLuot(req, fn) {
   if (ds.length >= 10) { _luot.set(ip, ds); return true; }
   ds.push(now); _luot.set(ip, ds); return false;
 }
+// Ứng dụng Đối chiếu (tên miền riêng) gọi sang bcdttq để tra Danh mục: cho phép gọi chéo tên miền, chỉ với chức năng tra cứu công khai
+const NGUON_CHEO = new Set(['https://ungdungdoichieukv8.vercel.app']);
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  const nguon = req.headers && req.headers.origin, cheo = nguon && NGUON_CHEO.has(nguon);
+  if (cheo) { res.setHeader('Access-Control-Allow-Origin', nguon); res.setHeader('Vary', 'Origin'); }
+  if (req.method === 'OPTIONS') {
+    if (cheo) { res.setHeader('Access-Control-Allow-Methods', 'POST'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Max-Age', '86400'); }
+    res.statusCode = 204; return res.end();
+  }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(JSON.stringify({ ok: false, error: 'Chỉ nhận POST.' })); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  if (cheo && !(body && body.fn === 'dcDanhMucTra')) { res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end(JSON.stringify({ ok: false, error: 'Chức năng không hợp lệ.' })); }
   const r = quaLuot(req, body && body.fn) ? { ok: false, error: 'Tra cứu quá nhiều lần trong 1 phút. Vui lòng đợi một chút rồi bấm "Kiểm tra lại".' } : await xuLy(body);
   res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.end(JSON.stringify(r));

@@ -53,8 +53,14 @@ export const coSo = v => v.some(y => Math.abs(y) > 0.5);
 
 // ---- Tra Danh mục dự án trên BCĐT-TQ (chỉ gửi mã dự án)
 export async function traDanhMuc(maDs, moi = false) {
-  const goi = async url => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fn: 'dcDanhMucTra', args: [maDs, !!moi] }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Lỗi tra Danh mục dự án'); return j.data; };
-  try { return await goi('/api/rpc'); } catch (e) { if (location.hostname === 'bcdttq.vercel.app') throw e; return goi('https://bcdttq.vercel.app/api/rpc'); }
+  // Tên miền ungdungdoichieukv8 gọi thẳng máy chủ bcdttq (nơi có kết nối CSDL Danh mục); gửi dạng text/plain để trình duyệt không phải hỏi trước (preflight)
+  const tai = /^(localhost|127\.|bcdttq\.)/.test(location.hostname), url = tai ? '/api/rpc' : 'https://bcdttq.vercel.app/api/rpc';
+  let r;
+  try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ fn: 'dcDanhMucTra', args: [maDs, !!moi] }) }); }
+  catch (e) { throw new Error('không kết nối được tới ' + url.replace('/api/rpc', '') + ' (kiểm tra mạng hoặc tường lửa cơ quan có chặn trang bcdttq.vercel.app không).'); }
+  let j; try { j = await r.json(); } catch (e) { throw new Error('máy chủ trả về không đúng định dạng (mã ' + r.status + ').'); }
+  if (!j.ok) throw new Error(j.error || 'lỗi tra Danh mục dự án.');
+  return j.data;
 }
 // Kiểm tra: dự án có số liệu nhưng còn thiếu thông tin bắt buộc / chưa có chủ đầu tư / chưa có trong danh mục
 export function kiem(kq, dm, pgds) {
