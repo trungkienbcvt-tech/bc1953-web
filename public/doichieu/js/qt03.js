@@ -52,8 +52,8 @@ export function phanTich(rows) {
 export const coSo = v => v.some(y => Math.abs(y) > 0.5);
 
 // ---- Tra Danh mục dự án trên BCĐT-TQ (chỉ gửi mã dự án)
-export async function traDanhMuc(maDs) {
-  const goi = async url => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fn: 'dcDanhMucTra', args: [maDs] }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Lỗi tra Danh mục dự án'); return j.data; };
+export async function traDanhMuc(maDs, moi = false) {
+  const goi = async url => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fn: 'dcDanhMucTra', args: [maDs, !!moi] }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Lỗi tra Danh mục dự án'); return j.data; };
   try { return await goi('/api/rpc'); } catch (e) { if (location.hostname === 'bcdttq.vercel.app') throw e; return goi('https://bcdttq.vercel.app/api/rpc'); }
 }
 // Kiểm tra: dự án có số liệu nhưng còn thiếu thông tin bắt buộc / chưa có chủ đầu tư / chưa có trong danh mục

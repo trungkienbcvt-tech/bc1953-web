@@ -781,11 +781,11 @@ async function xuatCham(f, kq, st, chiLoi) {
 const BCDTTQ = 'https://bcdttq.vercel.app/';
 const Q3S = { kq: null, ten: '', dm: null, luc: 0, kt: null, dang: '', phong: '*', cdt: '*', lon: false, xem: false };
 const q3Pgd = () => new Set(Q3S.phong === '*' ? Q3S.kq.khoi.map(k => k.pgd) : [Q3S.phong]);
-async function q3Tra(v) {
+async function q3Tra(v, moi = false) {
   const st = Q3S; st.dang = 'Đang tra thông tin dự án trong Danh mục dự án (BCĐT-TQ)…'; st.kt = null; viewQt03(v);
   try {
     const ma = [...new Set(st.kq.dong.filter(d => Q3.coSo(d.v)).map(d => d.ma))];
-    const r = await Q3.traDanhMuc(ma); st.dm = r.da || {}; st.luc = r.luc || Date.now(); st.kt = Q3.kiem(st.kq, st.dm, q3Pgd());
+    const r = await Q3.traDanhMuc(ma, moi); st.dm = r.da || {}; st.luc = r.luc || Date.now(); st.kt = Q3.kiem(st.kq, st.dm, q3Pgd());
   } catch (e) { st.dm = null; fail(new Error('Không tra được Danh mục dự án trên BCĐT-TQ: ' + (e.message || e))); }
   st.dang = ''; viewQt03(v);
 }
@@ -809,7 +809,7 @@ function viewQt03(v) {
       toast(`Đã đọc ${fmtDong(st.kq.dong.length)} dòng dự án của ${st.kq.khoi.length} khối KBNN.`, 'ok'); q3Tra(v);
     } catch (err) { fail(err); }
   });
-  v.querySelector('#q3k')?.addEventListener('click', () => q3Tra(v));
+  v.querySelector('#q3k')?.addEventListener('click', () => q3Tra(v, true));
   v.querySelector('#q3p')?.addEventListener('change', e => { st.phong = e.target.value; st.cdt = '*'; st.xem = false; if (st.dm) st.kt = Q3.kiem(kq, st.dm, q3Pgd()); viewQt03(v); });
   const box = v.querySelector('#q3kq');
   if (!kq) { box.innerHTML = '<div class="card"><p class="muted" style="margin:0">Bấm <b>📂 Tải file TT85…</b> ở trên để bắt đầu.</p></div>'; return; }

@@ -22,12 +22,22 @@ async function xuLy(body) {
     return { ok: false, error: e.user ? e.message : 'Lỗi máy chủ, vui lòng thử lại. (' + String(e.message).substring(0, 120) + ')' };
   }
 }
+// Tra cứu công khai (không đăng nhập) của ứng dụng Đối chiếu: giới hạn 10 lượt / phút cho mỗi địa chỉ truy cập
+const _luot = new Map();
+function quaLuot(req, fn) {
+  if (fn !== 'dcDanhMucTra') return false;
+  const ip = String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim();
+  const now = Date.now(), ds = (_luot.get(ip) || []).filter((t) => now - t < 60000);
+  if (_luot.size > 5000) _luot.clear();
+  if (ds.length >= 10) { _luot.set(ip, ds); return true; }
+  ds.push(now); _luot.set(ip, ds); return false;
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(JSON.stringify({ ok: false, error: 'Chỉ nhận POST.' })); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
-  const r = await xuLy(body);
+  const r = quaLuot(req, body && body.fn) ? { ok: false, error: 'Tra cứu quá nhiều lần trong 1 phút. Vui lòng đợi một chút rồi bấm "Kiểm tra lại".' } : await xuLy(body);
   res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.end(JSON.stringify(r));
 };

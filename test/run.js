@@ -349,6 +349,20 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       await assert.rejects(() => X.xuatKpiTuFile(p20, 'a', 'eA=='), /thiếu thông tin/);
       M.api.goi = mgoi; T37._docFile = sv;
     }
+    // Tra cứu công khai cho ứng dụng Đối chiếu (Mẫu 03 từ TT85): chỉ trả mã được hỏi, có đệm, có giới hạn lượt theo địa chỉ
+    {
+      const mg = M.api.goi; let soLan = 0; process.env.TONGHOP_KHOA = 'k';
+      M.api.goi = async (fn, b) => { if (fn === 'cv_dm_ban_do') { soLan++; return [['111', 'Đường A', mauT, mauT, 'Phòng giao dịch số 20', '', 'NTM'], ['222', 'Đường B', '', '', 'Phòng giao dịch số 20', '', '']]; } if (fn === 'cv_dm_canh_bao') return { tong: 1, nhom: {}, rows: [{ ma_da: '222', ten_da: 'Đường B', loai: ['Thiếu chủ đầu tư'] }] }; return mg ? mg(fn, b) : { ok: true }; };
+      const r1 = await M.dmTraCong(['111', '222', '999']);
+      assert(r1.da['111'].cdt === mauT && r1.da['111'].ct === 'NTM' && !r1.da['999'] && Object.keys(r1.da).length === 2, 'chỉ trả mã có trong danh mục');
+      const n1 = soLan; await M.dmTraCong(['111']); assert.strictEqual(soLan, n1, 'trong 15 phút dùng đệm');
+      await M.dmTraCong(['111'], true); assert.strictEqual(soLan, n1, 'Kiểm tra lại ngay sau đó (dưới 30 giây) vẫn dùng đệm');
+      await assert.rejects(() => M.dmTraCong([]), /Chưa có mã/);
+      const rpc = require('../api/rpc'), goi = () => new Promise((ok) => { const res = { setHeader() {}, end: (x) => ok(JSON.parse(x)) }; rpc({ method: 'POST', headers: { 'x-forwarded-for': '10.9.9.9' }, body: { fn: 'dcDanhMucTra', args: [['111']] } }, res); });
+      let cuoi; for (let i = 0; i < 11; i++) cuoi = await goi();
+      assert(!cuoi.ok && /quá nhiều lần/.test(cuoi.error), 'lượt thứ 11 trong 1 phút bị chặn');
+      M.api.goi = mg;
+    }
     M.api.goi = null; delete process.env.TONGHOP_KHOA; await assert.rejects(() => M.dmDs(th, {}, 0), /TONGHOP_KHOA/);
   }
   // ---- BC KPI: đối chiếu THBC theo mốc ngày, PGD xác nhận / ghi nhận số khác kèm lý do ----
