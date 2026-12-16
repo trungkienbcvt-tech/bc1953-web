@@ -364,6 +364,8 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       assert(d1.t85 && a && a.pgd === 'Phòng giao dịch 20' && a.v.join() === '1,2,3,4', 'số TT85 theo dự án, đổi sang triệu đồng');
       assert(b.length === 1 && b[0].v.join() === '1,2,3,4' && b[0].pgd === 'Phòng Nghiệp vụ 2', 'Ban điều phối lấy theo TT37, bỏ số TT85');
       assert(d1.chuaKhop.length === 1 && d1.chuaKhop[0].ma === '444', 'dự án TT85 chưa có chủ đầu tư được báo riêng');
+      { const UP2 = require('../lib/dmup'), ti = await UP2.t85Tin(th); assert(ti.co && ti.duAn === 3 && ti.tong[0] === 7 && ti.tong[3] === 4, 'thông tin số TT85 đang lưu (triệu đồng)');
+        await assert.rejects(() => UP2.t85Tin(p20), /Chỉ Phòng NV2/); await assert.rejects(() => UP2.taiT85(th, 'x.xlsx', 'eA=='), /./); }
       M.api.goi = goi0; await L2._.db().q('DELETE FROM kv WHERE k=$1', ['dmup:t85so']);
     }
     // Tra cứu công khai cho ứng dụng Đối chiếu (Mẫu 03 từ TT85): chỉ trả mã được hỏi, có đệm, có giới hạn lượt theo địa chỉ
