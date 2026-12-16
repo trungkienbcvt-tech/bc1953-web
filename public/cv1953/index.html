@@ -2298,7 +2298,7 @@ function kpLech(l){var a=Math.round(Math.abs(l)*10)/10;return a<0.5?'–':(l<0?'
 function kpLoad(cb,force){
   if(S.kp&&!force&&!S.kp.stale){cb();return}
   $('main').innerHTML='<p class="hint" style="padding:20px">⏳ Đang tải số liệu KPI...</p>';
-  run('kpiLay',S.token,S.kpId||'').then(function(d){S.kp=d;if(d.moc)S.kpId=d.moc.id;S.kpD={};cb()}).catch(function(e){$('main').innerHTML='<div class="card"><p class="rsn">'+esc(msg(e))+'</p></div>'})}
+  run('kpiLay',S.token,S.kpId||'').then(function(d){(d.rows||[]).forEach(function(x){if(x.k==='row'&&x.ly===undefined&&x.gcs&&x.gcs.length)x.ly=x.gcs.join('; ')});S.kp=d;if(d.moc)S.kpId=d.moc.id;S.kpD={};cb()}).catch(function(e){$('main').innerHTML='<div class="card"><p class="rsn">'+esc(msg(e))+'</p></div>'})}
 function kpBar(d){
   var ds=d.ds2||d.ds||[],th=S.vt!=='PGD',h='<div class="card kpbar"><div class="kpl"><b>🎯 Mốc KPI</b>';
   if(d.co)h+='<select id="kpMoc">'+ds.map(function(m){return '<option value="'+m.id+'"'+(m.id===d.moc.id?' selected':'')+'>Đến ngày '+esc(m.nhan)+(m.chot?' (đã chốt)':'')+'</option>'}).join('')+'</select>'+(d.moc.chot?' <span class="dck" style="background:#eee;color:#555">🔒 Đã chốt</span>':'')+(d.moc.han&&S.tab!=='kpi'?' <span class="hint" style="margin:0">Hạn xác nhận: <b>'+esc(isoDmy(d.moc.han))+'</b></span>':'');
