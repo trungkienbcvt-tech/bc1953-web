@@ -2297,7 +2297,7 @@ function kpLech(l){var a=Math.round(Math.abs(l)*10)/10;return a<0.5?'–':(l<0?'
 function kpLoad(cb,force){
   if(S.kp&&!force&&!S.kp.stale){cb();return}
   $('main').innerHTML='<p class="hint" style="padding:20px">⏳ Đang tải số liệu KPI...</p>';
-  run('kpiLay',S.token,S.kpId||'','',S.vt==='PGD'?1:0).then(function(d){S.kp=d;if(d.moc)S.kpId=d.moc.id;S.kpD={};cb()}).catch(function(e){$('main').innerHTML='<div class="card"><p class="rsn">'+esc(msg(e))+'</p></div>'})}
+  run('kpiLay',S.token,S.kpId||'').then(function(d){S.kp=d;if(d.moc)S.kpId=d.moc.id;S.kpD={};cb()}).catch(function(e){$('main').innerHTML='<div class="card"><p class="rsn">'+esc(msg(e))+'</p></div>'})}
 function kpBar(d){
   var ds=d.ds2||d.ds||[],th=S.vt!=='PGD',h='<div class="card kpbar"><div class="kpl"><b>🎯 Mốc KPI</b>';
   if(d.co)h+='<select id="kpMoc">'+ds.map(function(m){return '<option value="'+m.id+'"'+(m.id===d.moc.id?' selected':'')+'>Đến ngày '+esc(m.nhan)+(m.chot?' (đã chốt)':'')+'</option>'}).join('')+'</select>'+(d.moc.chot?' <span class="dck" style="background:#eee;color:#555">🔒 Đã chốt</span>':'')+(d.moc.han&&S.tab!=='kpi'?' <span class="hint" style="margin:0">Hạn xác nhận: <b>'+esc(isoDmy(d.moc.han))+'</b></span>':'');
@@ -2482,7 +2482,7 @@ function kpBody(d){
   h+='<div class="card" style="padding:0"><div class="kpw"><table class="bt kt"><colgroup><col style="width:46px"><col style="width:205px">'+'<col>'.repeat(9)+(gcOn?'<col style="width:240px">':'')+'</colgroup>'+kpHdr(gcOn)+'<tbody>';
   rows.forEach(function(x){
     var leaf=x.k==='row',cl=x.k==='tot'?'bt-t':(x.k==='khoi'?'bt-k':(x.k==='nhom'?'bt-n':(x.st==='sub'?'bt-s':'bt-i'))),adj=leaf&&(ev==='sau'?x.ok>0:x.ly!==undefined);
-    if(leaf&&ed&&!x.gop){var at='data-k="'+esc(x.khoa)+'" data-t="'+[x.t0,x.t1,x.t2,x.t3].join(',')+'"',c9=kp9(x,'p'),KI={4:0,5:1,7:2,8:3},ek=['p0','p1','p2','p3'],tv=[x.t0,x.t1,x.t2,x.t3];
+    if(leaf&&ed&&(!x.gop||x.gk)){var at='data-k="'+esc(x.khoa||x.gk[0])+'"'+(x.gop?' data-g="'+esc(JSON.stringify(x.gk))+'"':'')+' data-t="'+[x.t0,x.t1,x.t2,x.t3].join(',')+'"',c9=kp9(x,'p'),KI={4:0,5:1,7:2,8:3},ek=['p0','p1','p2','p3'],tv=[x.t0,x.t1,x.t2,x.t3];
       h+='<tr class="kmain'+(adj?' khac':'')+'" '+at+'><td class="bt-a">'+esc(x.a==null?'':x.a)+'</td><td style="text-align:left">'+esc(x.b)+'</td>'+c9.map(function(n,i){return KI[i]!==undefined?'<td class="in"><input class="ki" data-i="'+KI[i]+'" inputmode="decimal" value="'+kpVal(x[ek[KI[i]]])+'"><small class="kth" style="display:'+(Math.abs(x[ek[KI[i]]]-tv[KI[i]])>0.0005?'block':'none')+'">THBC: '+fmt(tv[KI[i]])+'</small></td>':'<td class="v kq'+i+'">'+fmt(n)+'</td>'}).join('')+(gcOn?'<td class="gn"></td>':'')+'</tr>';
       h+='<tr class="kxl kedit2 khac'+(adj?' open':'')+'" '+at+'><td></td><td class="kl">Lý do (bắt buộc)</td><td colspan="'+(gcOn?10:9)+'" class="ly"><input class="kly" maxlength="300" value="'+esc(x.ly||'')+'" placeholder="VD: Chủ đầu tư đã gửi hồ sơ đến KBNN, đơn vị đang xử lý hồ sơ"><a class="kdel">Hủy điều chỉnh</a></td></tr>'}
     else{
@@ -2535,7 +2535,7 @@ function kpUpdRow(tr){
   kpTally()}
 function kpTally(){
   var dirty=0,thieu=0,sai=0,khacN=0;
-  [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return x.khoa===r.getAttribute('data-k')})[0]||{},vv=kpRowVals(r),l=kpLy(r).value.trim();
+  [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return (x.khoa||(x.gk||[])[0])===r.getAttribute('data-k')})[0]||{},vv=kpRowVals(r),l=kpLy(r).value.trim();
     if(vv.some(isNaN)){sai++;return}
     var tt=r.getAttribute('data-t').split(',').map(Number),kh=vv.some(function(x,i){return Math.abs(x-tt[i])>0.0005}),ch=vv.some(function(x,i){return Math.abs(x-[s.p0,s.p1,s.p2,s.p3][i])>0.0005})||(kh&&l!==(s.ly||''));
     if(ch)dirty++;if(kh){khacN++;if(l.length<3)thieu++}});
@@ -2544,9 +2544,9 @@ function kpTally(){
   if(b)b.disabled=!dirty||!!sai;if(g)g.disabled=!!sai||!!thieu||!khacN;S.kpDirty=dirty;S.kpKhac=khacN}
 function kpGather(){
   var items=[],bad=[];
-  [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return x.khoa===r.getAttribute('data-k')})[0]||{},v=kpRowVals(r),l=kpLy(r).value.trim();
+  [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return (x.khoa||(x.gk||[])[0])===r.getAttribute('data-k')})[0]||{},v=kpRowVals(r),l=kpLy(r).value.trim();
     if(v.some(isNaN)){bad.push(s.b);return}
-    var ch=v.some(function(x,i){return Math.abs(x-[s.p0,s.p1,s.p2,s.p3][i])>0.0005})||(l!==(s.ly||''));if(ch)items.push({khoa:r.getAttribute('data-k'),v:v,ly:l})});
+    var ch=v.some(function(x,i){return Math.abs(x-[s.p0,s.p1,s.p2,s.p3][i])>0.0005})||(l!==(s.ly||''));if(ch){var it={khoa:r.getAttribute('data-k'),v:v,ly:l},g=r.getAttribute('data-g');if(g)it.g=JSON.parse(g);items.push(it)}});
   return {items:items,bad:bad}}
 function kpFit(){var fr=$('kpFrame');if(fr){var ft=document.querySelector('.kpfoot'),nt=document.querySelector('.kpn'),nh=nt?Math.min(nt.offsetHeight,150):0;if(nt)nt.style.maxHeight='150px';var hh=Math.max(380,window.innerHeight-fr.getBoundingClientRect().top-(ft?ft.offsetHeight+30:24)-nh-12);fr.style.height=hh+'px';}var w=document.querySelector('.kpw');if(!w)return;var f=document.querySelector('.kpfoot'),t=w.getBoundingClientRect().top;w.style.maxHeight=Math.max(380,window.innerHeight-t-(f?f.offsetHeight+26:20))+'px'}
 window.addEventListener('resize',function(){try{kpFit()}catch(e){}});

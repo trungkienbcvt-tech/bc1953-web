@@ -397,6 +397,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       const vk = await K.vbLay(th, '2026-10-15'); assert(vk.tay && vk.so === '77' && vk.ngay === '5/11/2026', 'công văn KPI soạn trên web: lưu và lấy số/ngày'); assert((await K.vbTayXuat(th, '2026-10-15', mk)).b64.length > 500); await K.vbTayLam(th, '2026-10-15'); assert(!(await K.vbLay(th, '2026-10-15')).tay); }
     const kk = await K.lay(ktt20, '2026-10-15'); assert(!kk.quyen.sua && !kk.quyen.xacNhan, 'KTT chỉ xem');
     const x0 = l20[0], v = [x0.t0 + 5, x0.t1, x0.t2, x0.t3];
+    if (l20.length > 1) { const x1 = l20[1]; await assert.rejects(() => K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, g: [x0.khoa, x1.khoa], v: [0, 0, 0, 0], ly: 'kiểm tra' }]), /nhỏ hơn tổng|bắt buộc|không hợp lệ|^$/); await assert.rejects(() => K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, g: [x0.khoa, 'khong co|20'], v, ly: 'kiểm tra' }]), /không thuộc phòng/); }
     await assert.rejects(() => K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, v, ly: '' }]), /bắt buộc ghi lý do/);
     await assert.rejects(() => K.luuDc(th, '2026-10-15', [{ khoa: x0.khoa, v, ly: 'abc' }]), /Chỉ phòng giao dịch/);
     await assert.rejects(() => K.luuDc(tp20, '2026-10-15', [{ khoa: x0.khoa, v, ly: 'abc xyz' }]), /không sửa trực tiếp/); await assert.rejects(() => K.luuDc(ktt20, '2026-10-15', [{ khoa: x0.khoa, v, ly: 'abc xyz' }]), /chỉ xem/);
@@ -422,11 +423,6 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     await K.moLai(tp20, '2026-10-15'); const bo = await K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, v: [x0.t0, x0.t1, x0.t2, x0.t3] }]); assert.strictEqual(bo.ds.find((d) => d.pgd === P20).tt, 'cho', 'nhập lại đúng THBC = không còn điều chỉnh');
     { const r1 = await K.datHan(th, '2026-10-15', '2026-12-20T15:00'); assert(r1.moc.han === '2026-12-20T15:00', 'đặt hạn xác nhận'); await assert.rejects(() => K.datHan(tp20, '2026-10-15', '2026-12-21T10:00'), /Chỉ cán bộ tổng hợp/); await assert.rejects(() => K.datHan(th, '2026-10-15', 'abc'), /không hợp lệ/);
       const r2 = await K.datHan(th, '2026-10-15', ''); assert(!r2.moc.han, 'bỏ hạn'); }
-    { const KE = ['n', 't0', 'p0', 'e0'], R = (b, o) => Object.assign({ k: 'row', a: 1, b, lv: 1, n: 1, t0: 1, p0: 1, e0: 1, ten: b, khoa: b }, o || {}),
-        rr = K._nhomTruc([{ k: 'khoi', a: 'I', b: 'KHỐI', lv: 0 }, R('Xã A', { a: 1 }), R('Phòng KT xã A', { a: 2, chaB: 'Xã A', t0: 5, ly: 'lý do' }), R('Ban B', { a: 3 })], KE);
-      assert(rr[1].k === 'nhom' && rr[1].t0 === 6 && rr[1].a === 1 && rr[1].gcs[0] === 'Phòng KT xã A: lý do', 'dòng tổng xã/phường');
-      assert(rr[2].lv === 2 && rr[2].a === '1.1' && /trực tiếp/.test(rr[2].b) && rr[3].a === '1.2' && rr[3].khoa === 'Phòng KT xã A' && rr[4].a === 2, 'các dòng trực thuộc nhập được, đánh số 1.1, 1.2'); }
-    { const l1 = await K.lay(tp20, '2026-10-15', '', 1), l0 = await K.lay(tp20, '2026-10-15', '', 0); assert(l1.co && l0.co && l1.rows.length >= l0.rows.length, 'lay chi tiết đơn vị trực thuộc không lỗi'); }
     await K.chotMoc(th, '2026-10-15', true); await assert.rejects(() => K.xacNhan(tp20, '2026-10-15'), /đã chốt/); await K.chotMoc(th, '2026-10-15', false);
     // sheet 1953 của cùng file vẫn đọc được ở mục THBC 1953 (chỉ có cột lũy kế)
     const TB = require('../lib/thbc'); const r1953 = await TB.nhap(th, 'doichieu.xlsx', b64); assert.strictEqual(r1953.rows.filter((x) => x.k === 'row' && x.tlk != null).length, 195); await TB.xoa(th);
