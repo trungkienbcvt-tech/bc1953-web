@@ -2336,8 +2336,12 @@ function kpTq(d){
   var th=S.vt!=='PGD',ds=d.ds.filter(function(x){return x.tt!=='khong'}),n=ds.length,xn=ds.filter(function(x){return x.tt==='xn'||x.tt==='xn_dc'}).length,m=d.ds[0]||{},
     tot=d.rows.filter(function(x){return x.k==='tot'})[0]||{t0:0,t1:0,t2:0,t3:0},T=kpTh(tot),kd=tot.t0+tot.t1,nm=tot.t2+tot.t3,tu=tot.t1+tot.t3,yr=String(d.moc.nhan).slice(-4),
     pct=function(a){return T?Math.round(a*100/T)+'% tổng giải ngân':''},han=d.moc.han||'',end=han?new Date(han).getTime():0,done=th?(n>0&&xn===n):(m.tt==='xn'||m.tt==='xn_dc');
-  var h='<div class="kpq"><div class="kpq1 card"><div class="kq-l"><h2>'+(th?'Toàn tỉnh · '+n+' đơn vị':esc(S.info.donvi||S.pgd||''))+' · giải ngân đến ngày '+esc(d.moc.nhan)+'</h2><div class="hs">Số THBC cập nhật <b>'+esc(d.moc.luc||'')+'</b>'+(d.moc.nguoi?' · '+esc(d.moc.nguoi):'')+(d.moc.chot?' <span class="oldk">ĐÃ CHỐT</span>':'')+(th?'':' · '+kpChip(m.tt))+'</div></div>'+
-    '<div class="kq-r"><button class="mini" data-kgo="kpib">📝 Số liệu &amp; xác nhận →</button><div class="dl'+(done?' done':'')+'" style="background:none;padding:0">'+(!end?'<div class="dlx">Chưa đặt hạn xác nhận</div>':(done?'<div class="dlok"><span class="tick">✔</span><span><b>Đã hoàn thành xác nhận</b></span></div>':'<div class="dlt" style="text-align:right"><small>Hạn xác nhận · '+esc(isoDmy(han)+' '+han.slice(11,16))+'</small><div class="cdbig" data-end="'+end+'"></div></div>'))+'</div></div></div>';
+  var hanTxt=han?isoDmy(han)+' '+han.slice(11,16):'',
+    info=th?(xn+'/'+n+' phòng đã xác nhận'):'',
+    h='<div class="kpq"><div class="hero"><div class="hl card"><div class="hi">'+(th?'Phạm vi theo dõi':'Đơn vị báo cáo')+'</div><h2>'+(th?'Toàn tỉnh · '+n+' đơn vị':esc(S.info.donvi||S.pgd||''))+'</h2>'+
+    '<div class="hs">'+(th?'':kpChip(m.tt)+' ')+(d.moc.chot?'<span class="oldk">ĐÃ CHỐT</span> ':'')+'Số liệu đến ngày <b>'+esc(d.moc.nhan)+'</b> · THBC cập nhật '+esc(d.moc.luc||'')+(d.moc.nguoi?' · '+esc(d.moc.nguoi):'')+'</div>'+
+    '<div style="margin-top:8px"><button class="mini" data-kgo="kpib">📝 Số liệu &amp; xác nhận →</button></div></div>'+
+    '<div class="hr"><div class="dls">'+dl('Hạn xác nhận số KPI',hanTxt,end,done,info)+'</div></div></div>';
   h+='<div class="ovg kpt5">'+
     kpTile('','💰','Giải ngân lũy kế',fmt(T),'triệu đồng · số THBC')+
     kpTile('','📚','Vốn kéo dài',fmt(kd),pct(kd))+kpTile('','📅','Vốn năm '+yr,fmt(nm),pct(nm))+kpTile('','💳','Tạm ứng',fmt(tu),pct(tu))+
@@ -2347,8 +2351,21 @@ function kpTq(d){
   if(th){var IC={xn:'✅',xn_dc:'✅',gui:'📨',duyet:'📨',nhap:'✏️',cho:'⏳'},rk=ds.map(function(x){var t=x.t||[0,0,0,0];return {pg:x.pgd,ic:IC[x.tt]||'⏳',lk:t[0]+t[1]+t[2]+t[3],th:t[2]+t[3]}}).sort(function(a,b){return b.lk-a.lk}).map(function(x,i){return {l:(i+1)+'. '+x.ic+' '+x.pg.replace('Phòng giao dịch','PGD').replace('Phòng Nghiệp vụ','Phòng NV'),lk:x.lk,th:x.th}});
     cards+=kpCard('Xếp hạng giải ngân các phòng','✅ xác nhận · 📨 chờ duyệt',hbars(rk,'lk','th'))}
   cards+=kpCard('10 chủ đầu tư giải ngân cao nhất'+(th?'':' của phòng'),'thanh đậm: vốn năm '+yr,hbars(top,'lk','th'));
-  if(th)h+=kpBoard(d,ds,tot,xn,n);
+  if(th)h+=kpBoard(d,ds,tot,xn,n);else return h+kpBoardPgd(d,m,tot)+'</div>';
   return h+'<div class="kpchg'+(th?' th3':'')+'">'+cards+'</div></div>'}
+function kpBoardPgd(d,m,tot){
+  var nm=['Kéo dài · thanh toán KLHT','Kéo dài · tạm ứng','Vốn năm · thanh toán KLHT','Vốn năm · tạm ứng'],T=kpTh(tot),yr=String(d.moc.nhan).slice(-4),
+    cs=nm.map(function(l,i){return {l:l,v:Math.max(tot['t'+i]||0,0),c:DVC[i]}}),kd=(tot.t0||0)+(tot.t1||0),nmn=(tot.t2||0)+(tot.t3||0),tu=(tot.t1||0)+(tot.t3||0),
+    top=(d.top||[]).slice(0,10).map(function(x){return {l:x.b,v:x.t}}),
+    cols=[{l:'Kéo dài',v:Math.max(kd,0)},{l:'Vốn năm '+yr,v:Math.max(nmn,0)},{l:'Thanh toán KLHT',v:Math.max(T-tu,0)},{l:'Tạm ứng',v:Math.max(tu,0)}],
+    xnOk=m.tt==='xn'||m.tt==='xn_dc';
+  return '<div class="dvx"><div class="dvt"><b>📊 Bảng điều hành KPI của phòng đến ngày '+esc(d.moc.nhan)+'</b><span>số THBC · đơn vị: tỷ đồng</span></div>'+
+    dvBanner([['Giải ngân lũy kế',dvN(T/1e3),'tỷ đồng'],['Vốn kéo dài',dvN(kd/1e3),'tỷ đồng',T?Math.round(kd*100/T)+'% tổng giải ngân':''],['Vốn năm '+yr,dvN(nmn/1e3),'tỷ đồng',T?Math.round(nmn*100/T)+'% tổng giải ngân':''],['Xác nhận số liệu',xnOk?'Đã xác nhận':'Chưa xác nhận','',xnOk?'':'Vào mục Số liệu & xác nhận để xác nhận']])+
+    dvSec('Cơ cấu giải ngân','của phòng theo 4 nhóm vốn')+'<div class="dvg">'+
+    dvCard('Cơ cấu giải ngân','kéo dài / năm × KLHT / tạm ứng',dvDonut(cs,dvN(T/1e3),'tỷ đồng lũy kế'),5)+
+    dvCard('So sánh các nhóm','tỷ đồng',dvCols(cols,'#a31d2f',1e3),7)+
+    '</div>'+dvSec('Chủ đầu tư','10 chủ đầu tư giải ngân cao nhất của phòng')+'<div class="dvg">'+
+    dvCard('Xếp hạng chủ đầu tư','lũy kế · tỷ đồng',dvRank(top,1e3,'linear-gradient(90deg,#a31d2f,#d9485b)'),12)+'</div></div>'}
 function kpTong(d){
   var th=S.vt!=='PGD',ds=d.ds.filter(function(x){return x.tt!=='khong'}),xn=ds.filter(function(x){return x.tt==='xn'||x.tt==='xn_dc'}).length,dc=0,tot=d.rows.filter(function(x){return x.k==='tot'})[0]||{e0:0,e1:0,e2:0,e3:0,t0:0,t1:0,t2:0,t3:0,nd:0};
   ds.forEach(function(x){dc+=x.nd});
