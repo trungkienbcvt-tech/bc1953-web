@@ -399,6 +399,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     { const xk = await X.xuatKpi(th, '2026-10-15', 'xem', 'sau'); assert(xk.rows.length > 5, 'xem trước bảng KPI');
       const mk = [{ t: 'p', jc: 'left', r: [{ t: 'Số: 77 /KBVIII-NV2' }] }, { t: 'p', jc: 'left', r: [{ t: 'Phú Thọ, ngày 05 tháng 11 năm 2026' }] }]; await K.vbTayLuu(th, '2026-10-15', mk);
       const vk = await K.vbLay(th, '2026-10-15'); assert(vk.tay && vk.so === '77' && vk.ngay === '5/11/2026', 'công văn KPI soạn trên web: lưu và lấy số/ngày'); assert((await K.vbTayXuat(th, '2026-10-15', mk)).b64.length > 500); await K.vbTayLam(th, '2026-10-15'); assert(!(await K.vbLay(th, '2026-10-15')).tay); }
+    { const bi = K.bieuIn(await K.lay(th, '2026-10-15'), 'goc'); assert(bi.some((x) => x.b === 'Chưa có chủ đầu tư trực thuộc' && x.k === 'sub'), 'biểu xuất: khối xã/phường có dòng Chưa có chủ đầu tư trực thuộc'); }
     const kk = await K.lay(ktt20, '2026-10-15'); assert(!kk.quyen.sua && !kk.quyen.xacNhan, 'KTT chỉ xem');
     { assert(r20.quyen.guiT === true, 'người nhập chưa có điều chỉnh thì có nút gửi xác nhận'); await assert.rejects(() => K.guiThbc(tp20, '2026-10-15'), /Chỉ người nhập/); const g = await K.guiThbc(lap20, '2026-10-15'); assert(g.quyen.guiT === false && g.quyen.tt === 'cho' && g.ds[0].guiT, 'đã gửi: ghi nhận, vẫn chờ xác nhận'); const t1 = await K.lay(tp20, '2026-10-15'); assert(t1.quyen.xnThbc && t1.ds[0].guiT, 'lãnh đạo phòng thấy đã gửi, vẫn xác nhận được'); }
     const x0 = l20[0], v = [x0.t0 + 5, x0.t1, x0.t2, x0.t3];
