@@ -419,8 +419,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     { const tk = await K.lay(tp20, '2026-10-15'); assert(tk.quyen.pheDuyet && tk.quyen.traLai && !tk.quyen.xacNhan && !tk.quyen.sua); assert(Math.abs(tk.rows.find((x) => x.khoa === x0.khoa).p0 - (x0.t0 + 5)) < 1e-6 && Math.abs(tk.rows.find((x) => x.khoa === x0.khoa).e0 - x0.t0) < 1e-6); }
     await assert.rejects(() => K.xacNhan(tp20, '2026-10-15'), /chờ phê duyệt/); await assert.rejects(() => K.pheDuyet(lap20, '2026-10-15'), /Chỉ Lãnh đạo phòng/);
     const tl = await K.traLai(tp20, '2026-10-15'); assert.strictEqual(tl.ds.find((d) => d.pgd === P20).tt, 'nhap'); await K.guiDuyet(lap20, '2026-10-15');
-    const pd = await K.pheDuyet(tp20, '2026-10-15'); assert.strictEqual(pd.ds.find((d) => d.pgd === P20).tt, 'duyet'); assert(pd.quyen.xnDc && !pd.quyen.xnThbc && Math.abs(pd.rows.find((x) => x.khoa === x0.khoa).e0 - (x0.t0 + 5)) < 1e-6, 'duyệt xong số sau điều chỉnh thay số THBC');
-    const xn = await K.xacNhan(tp20, '2026-10-15'); assert.strictEqual(xn.ds.find((d) => d.pgd === P20).tt, 'xn_dc'); assert(!xn.quyen.sua && xn.quyen.moLai);
+    const pd = await K.pheDuyet(tp20, '2026-10-15'); assert.strictEqual(pd.ds.find((d) => d.pgd === P20).tt, 'xn_dc'); assert(!pd.quyen.xnDc && !pd.quyen.xnThbc && !pd.quyen.sua && pd.quyen.moLai && Math.abs(pd.rows.find((x) => x.khoa === x0.khoa).e0 - (x0.t0 + 5)) < 1e-6, 'duyệt xong số sau điều chỉnh thay số THBC');
     await assert.rejects(() => K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, v: null }]), /đã xác nhận/);
     const tt = await K.lay(th, '2026-10-15'); assert(Math.abs(tt.rows.find((x) => x.k === 'tot').e0 - tt.rows.find((x) => x.k === 'tot').t0 - 5) < 1e-6, 'tổng toàn tỉnh lấy số phòng ghi nhận'); assert(tt.vb && tt.vb.tong.tong > 0);
     for (const f of ['xlsx', 'pdf']) { const ex = await X.xuatKpi(th, '2026-10-15', f, 'sau'); assert(ex.b64.length > 1000); }
