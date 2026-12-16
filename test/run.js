@@ -210,6 +210,10 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     await assert.rejects(() => M.dmDxDuyet(p20, '111', true), /Chỉ Phòng NV2/);
     await M.dmDxDuyet(th, '111', true); assert.strictEqual(last()[0], 'cv_dm_dx_duyet');
     await M.dmSua(th, '111', { cdt: mauT, cdt2: mauT }); assert.strictEqual(last()[1].p_rec.cdt, mauT, 'THBC sửa trực tiếp');
+    { const sv9 = M.api.goi, g9 = []; M.api.goi = async (fn, b) => { g9.push([fn, b]); if (fn === 'cv_dm_ban_do') return [['555', 'Dự án X', 'Văn phòng HĐND và UBND', 'Xã Thử', 'Phòng giao dịch số 24']]; return { ok: 1 }; };
+      const r9 = await M.dmSua(th, '555', { kbnn: 'Phòng giao dịch số 20' }); const sua9 = g9.find((x) => x[0] === 'cv_dm_sua');
+      assert(r9.doiPgd === true && sua9[1].p_rec.cdt === 'Xã Thử', 'đổi phòng GD: dự án xã/phường quay về chưa có trực thuộc');
+      g9.length = 0; const r8 = await M.dmSua(th, '555', { kbnn: 'Phòng giao dịch số 24' }); assert.strictEqual(r8.doiPgd, false, 'cùng phòng thì không đặt lại'); M.api.goi = sv9; }
     await M.dmSua(th, '111', { kbnn: 'Phòng giao dịch số 17' }); assert.strictEqual(last()[1].p_gh, null); assert.strictEqual(last()[1].p_rec.kbnn, 'Phòng giao dịch số 17');
     await assert.rejects(() => M.dmThem(p20, '9990001', { cdt: mauT }), /chủ đầu tư/);
     await M.dmThem(p20, '9990001', { cdt: mauT, cdt2: mauT, kbnn: 'Phòng giao dịch số 17' }); assert.strictEqual(last()[1].p_rec.kbnn, 'Phòng giao dịch số 20');
