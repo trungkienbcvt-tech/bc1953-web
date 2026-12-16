@@ -386,7 +386,7 @@ header h1 small::before{content:"";width:7px;height:7px;border-radius:50%;backgr
 .kpw{max-height:calc(100vh - 330px);overflow:auto}.kt{font-size:13px}.kt th{text-align:center;font-size:12px;white-space:normal}.kt tbody td:nth-child(1),.kt thead tr:first-child th:nth-child(1){position:sticky;left:0;z-index:2;background:#fff;min-width:46px}.kt tbody td:nth-child(2),.kt thead tr:first-child th:nth-child(2){position:sticky;left:46px;z-index:2;background:#fff;box-shadow:2px 0 0 #ead3d7}.kt thead tr:first-child th:nth-child(1),.kt thead tr:first-child th:nth-child(2){background:#f6e3e6;z-index:4}.kt tr.bt-k td:nth-child(1),.kt tr.bt-k td:nth-child(2){background:#8b2335}.kt tr.bt-t td:nth-child(1),.kt tr.bt-t td:nth-child(2){background:#f3d9dd}.kt tr.bt-n td:nth-child(1),.kt tr.bt-n td:nth-child(2){background:#fbeff0}.kt tr.khac td:nth-child(1),.kt tr.khac td:nth-child(2){background:#fff7e6}.kt tbody td:nth-child(2){min-width:230px;max-width:260px}.kt td.in{padding:3px 4px}.kt td.ly{padding:3px 6px}
 .kt tr.kmain td.in{background:#e3f0fc}.kt tr.kmain td.v{background:#f3f4f6;color:#5b6475}.kt tr.kmain td.in input.ki{background:#fff;border:1.5px solid #60a5fa}.kt input.ki{width:88px;text-align:right;padding:5px 7px;border:1px solid #bcd3ea;background:#eef6fd;border-radius:6px;font-size:13.5px}
 .kt input.kly{width:100%;min-width:180px;padding:5px 8px;font-size:13px;border-radius:6px}.kt input.kly.thieu{border-color:#dc2626;background:#fff1f1}
-.kt tr.khac td{background:#fff7e6}.kt tr.khac input.ki{border-color:#f59e0b;background:#fffbeb}.kt tr.sai input.ki{border-color:#dc2626}
+.kt tr.khac td{background:#fff7e6}.kt tr.khac input.ki{border-color:#f59e0b;background:#fffbeb}.kt tr.sai input.ki{border-color:#dc2626}.kt tr.thieu input.ki,.kt tr.thieu+tr input.kly{border-color:#dc2626}
 .kt td.kst{background:#faf3f4}.kt tr.khac td.kst{background:#ffefc9}
 .kpfoot{display:flex;align-items:center;gap:10px;position:sticky;bottom:0;margin-top:10px;z-index:3;box-shadow:0 -4px 14px rgba(22,33,58,.1)}
 
@@ -2541,10 +2541,10 @@ function kpTally(){
   [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return (x.khoa||(x.gk||[])[0])===r.getAttribute('data-k')})[0]||{},vv=kpRowVals(r),l=kpLy(r).value.trim();
     if(vv.some(isNaN)){sai++;return}
     var tt=r.getAttribute('data-t').split(',').map(function(x){return Math.round(Number(x))}),kh=vv.some(function(x,i){return Math.abs(x-tt[i])>0.0005}),ch=vv.some(function(x,i){return Math.abs(x-Math.round([s.p0,s.p1,s.p2,s.p3][i]))>0.0005})||(kh&&l!==(s.ly||''));
-    if(ch)dirty++;if(kh){khacN++;if(l.length<3)thieu++}});
+    if(ch)dirty++;r.classList.toggle('thieu',kh&&l.length<3);if(kh){khacN++;if(l.length<3)thieu++}});
   var m=$('kpMsg'),b=$('kpSave'),g=$('kpGui');if(!m)return;
-  m.innerHTML=sai?'<span style="color:#b91c1c">Có ô nhập chưa đúng số.</span>':(dirty?'Có <b>'+dirty+'</b> dòng thay đổi chưa lưu'+(thieu?' · <span style="color:#b91c1c">'+thieu+' dòng chưa nêu lý do</span>':'')+'.':(khacN?'Đã lưu tạm <b>'+khacN+'</b> dòng đề nghị điều chỉnh. Bấm <b>Gửi phê duyệt điều chỉnh</b> khi xong.':'Chưa có đề nghị điều chỉnh nào.'));
-  if(b)b.disabled=!dirty||!!sai;if(g)g.disabled=!!sai||!!thieu||!khacN;S.kpDirty=dirty;S.kpKhac=khacN}
+  m.innerHTML=sai?'<span style="color:#b91c1c">Có ô nhập chưa đúng số.</span>':(dirty?'Có <b>'+dirty+'</b> dòng thay đổi chưa lưu'+(thieu?' · <span style="color:#b91c1c">'+thieu+' dòng chưa nêu lý do</span>':'')+'.':(khacN?'Đã lưu tạm <b>'+khacN+'</b> dòng đề nghị điều chỉnh'+(thieu?' · <span style="color:#b91c1c">'+thieu+' dòng chưa nêu lý do (ô viền đỏ)</span>':'. Bấm <b>Gửi phê duyệt điều chỉnh</b> khi xong')+'.':'Chưa có đề nghị điều chỉnh nào.'));
+  if(b)b.disabled=!dirty||!!sai;if(g)g.disabled=!!sai||!khacN;S.kpDirty=dirty;S.kpKhac=khacN}
 function kpGather(){
   var items=[],bad=[];
   [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return (x.khoa||(x.gk||[])[0])===r.getAttribute('data-k')})[0]||{},v=kpRowVals(r),l=kpLy(r).value.trim();
@@ -2585,7 +2585,7 @@ function bindKp(){
   [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(tr){[].forEach.call(tr.querySelectorAll('input'),function(i){i.oninput=function(){kpUpdRow(tr)}});kpLy(tr).oninput=function(){kpUpdRow(tr)}});
   var kpLuuRun=function(){var g=kpGather();if(g.bad.length){toast('Có ô nhập chưa đúng số: '+g.bad[0],7000);return null}return g.items.length?run('kpiLuu',S.token,d.moc.id,g.items):Promise.resolve(null)};
   if($('kpSave'))$('kpSave').onclick=function(){var p=kpLuuRun();if(!p)return;p.then(function(r){if(r){S.kp=r;S.kpD={}}toast('Đã lưu tạm số đề nghị điều chỉnh.',4000);drawKpi(S.tab)}).catch(function(e){toast(msg(e),12000)})};
-  if($('kpGui'))$('kpGui').onclick=function(){var g0=kpGather();if(g0.bad.length){toast('Có ô nhập chưa đúng số: '+g0.bad[0],7000);return}
+  if($('kpGui'))$('kpGui').onclick=function(){var tl=$('main').querySelector('tr.kmain.thieu');if(tl){var li=kpLy(tl);toast('Còn dòng chưa nêu lý do điều chỉnh (ô viền đỏ). Hãy nhập lý do rồi lưu.',8000);li.scrollIntoView({block:'center'});li.focus();return}var g0=kpGather();if(g0.bad.length){toast('Có ô nhập chưa đúng số: '+g0.bad[0],7000);return}
     hoi('<b>Gửi phê duyệt số điều chỉnh đến ngày '+esc(d.moc.nhan)+'?</b><br><small>Sau khi gửi, người nhập không sửa được cho đến khi Lãnh đạo phòng phê duyệt hoặc trả lại.</small>','Gửi phê duyệt').then(function(v){if(!v)return;var p=kpLuuRun();if(!p)return;
       p.then(function(){return run('kpiGui',S.token,d.moc.id)}).then(function(r){S.kp=r;S.kpD={};toast('Đã gửi Lãnh đạo phòng phê duyệt số điều chỉnh.',5000);drawKpi(S.tab)}).catch(function(e){toast(msg(e),12000)})})};
   if($('kpGuiT'))$('kpGuiT').onclick=function(){hoi('<b>Gửi Lãnh đạo phòng xác nhận số liệu đến ngày '+esc(d.moc.nhan)+'?</b><br><small>Phòng không có điều chỉnh: Lãnh đạo phòng sẽ xác nhận đúng số THBC. Nếu cần ghi nhận số khác, hãy chọn Số đề nghị điều chỉnh thay vì gửi.</small>','Gửi').then(function(v){if(!v)return;run('kpiGuiThbc',S.token,d.moc.id).then(function(r){S.kp=r;S.kpD={};toast('Đã gửi Lãnh đạo phòng xác nhận.',5000);drawKpi(S.tab)}).catch(function(e){toast(msg(e),10000)})})};
