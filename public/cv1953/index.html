@@ -2199,7 +2199,7 @@ function dmForm(r,mac){var o=DM.opt,moi=!r,d=r||mac||{},thbc=!!o.toanBo,khoa=!mo
   function sec(c,ic,t,body,sub){return '<div class="fsec" style="border-left-color:'+c+'"><h4><span class="fic" style="background:'+c+'">'+ic+'</span>'+t+(sub?'<small>'+sub+'</small>':'')+'</h4>'+body+'</div>'}
   var b=$('mbox');b.className='box wide fbox';
   var s1='<div class="fgrid"><label>Mã dự án<input type="text" id="fMa" class="lock" value="'+esc(d.ma_da||'')+'"'+(moi&&!(mac&&mac.ma_da)?'':' readonly')+'></label>'+
-    '<label>Phòng giao dịch (KBNN giao dịch)'+(thbc?'<input type="text" id="fKb" list="dlKb" value="'+esc(d.kbnn||'')+'">'+dl('dlKb',o.kbnn):'<input type="text" id="fKb" class="lock" value="'+esc(o.phamVi)+'" readonly>')+'</label></div>'+(khoa?'<p class="fnote">🔒 Mã dự án, tên dự án và phòng giao dịch chỉ Chuyên viên THBC được sửa.</p>':'');
+    '<label>Phòng giao dịch (KBNN giao dịch)'+(thbc?'<select id="fKb"><option value="">— chọn phòng giao dịch —</option>'+(o.kbnn||[]).concat(d.kbnn&&(o.kbnn||[]).indexOf(d.kbnn)<0?[d.kbnn]:[]).map(function(x){return '<option'+(x===d.kbnn?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>':'<input type="text" id="fKb" class="lock" value="'+esc(o.phamVi)+'" readonly>')+'</label></div>'+(khoa?'<p class="fnote">🔒 Mã dự án, tên dự án và phòng giao dịch chỉ Chuyên viên THBC được sửa.</p>':'');
   var s2;
   if(d.tenB&&d.tenT){
     s2='<p class="fnote" style="margin-top:0">Tên dự án <b>khác nhau</b> giữa B501 và TT85 – tích chọn tên đúng'+(thbc?'.':' (gửi Phòng NV2 duyệt).')+'</p>'+
