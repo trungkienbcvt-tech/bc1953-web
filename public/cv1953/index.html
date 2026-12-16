@@ -1111,9 +1111,12 @@ function drawHome(){
   if(Date.now()-(S.tqAt||0)>=25000||!S.wf)run('trangThai',S.token,S.ky).then(function(d){S.wf=d;S.tqAt=Date.now();nbDuyet();if(S.tab==='home')go()}).catch(function(){})}
 function hmKpiHan(){var ve=function(ds){var e=$('hmKd');if(e)e.remove();var m=(ds||[]).filter(function(x){return !x.chot&&x.han&&(S.vt!=='PGD'||x.coSo)})[0];if(!m||S.tab!=='home')return;
     var end=new Date(m.han).getTime();if(!end)return;var done=S.vt==='PGD'?!!m.toiXn:(m.soPhong>0&&m.daXn>=m.soPhong);
-    var hm=document.querySelector('.hm .hml');if(!hm)return;var d=document.createElement('div');d.className='hmd';d.id='hmKd';
-    d.innerHTML='<span class="clk">🎯</span><div><small>Hạn xác nhận số KPI (đến ngày '+esc(m.nhan)+')</small><b>'+esc(new Date(m.han).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}))+'</b> '+cd(end,done)+(S.vt==='TH'?'<small>'+m.daXn+'/'+m.soPhong+' phòng đã xác nhận</small>':'')+'</div>';
-    var f=hm.querySelector('.hmd');if(f&&f.nextSibling)hm.insertBefore(d,f.nextSibling);else hm.insertBefore(d,hm.firstChild);if(window.hmTick)hmTick()};
+    var hm=document.querySelector('.hm .hml');if(!hm)return;var box=hm.querySelector('.hmd'),inner;
+    if(!box){box=document.createElement('div');box.className='hmd';box.innerHTML='<span class="clk">⏰</span><div></div>';hm.insertBefore(box,hm.firstChild);inner=box.lastChild;inner.innerHTML='<small>Hạn nộp báo cáo</small>'}
+    else{inner=box.querySelector('div');var t=inner&&inner.querySelector('small');if(t&&/^Hạn gửi báo cáo kỳ/.test(t.textContent))t.textContent=t.textContent.replace('Hạn gửi báo cáo','Hạn nộp Báo cáo CV 1953 –')}
+    if(!inner)return;var r=document.createElement('div');r.id='hmKd';r.style.cssText='margin-top:8px;padding-top:8px;border-top:1px dashed #e5c9a8';
+    r.innerHTML='<small>Hạn nộp Báo cáo đánh giá KPI (đến ngày '+esc(m.nhan)+')</small><b>'+esc(new Date(m.han).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}))+'</b> '+cd(end,done)+(S.vt==='TH'?'<small>'+m.daXn+'/'+m.soPhong+' phòng đã xác nhận</small>':'');
+    inner.appendChild(r);if(window.hmTick)hmTick()};
   if(S._kh&&Date.now()-S._kh.t<30000){ve(S._kh.ds);return}
   run('kpiDs',S.token).then(function(r){S._kh={t:Date.now(),ds:r.ds};ve(r.ds)}).catch(function(){})}
 function hmTg(){var g=$('hmTg'),t=$('hmT');if(!g||!t)return;
