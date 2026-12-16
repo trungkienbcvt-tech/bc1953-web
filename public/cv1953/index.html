@@ -2323,8 +2323,7 @@ function kpBoard(d,ds,tot,xn,n){
     st={xn:0,gui:0,nhap:0,cho:0};ds.forEach(function(x){if(x.tt==='xn'||x.tt==='xn_dc')st.xn++;else if(x.tt==='gui'||x.tt==='duyet')st.gui++;else if(x.tt==='nhap')st.nhap++;else st.cho++});
   var top=(d.top||[]).slice(0,10).map(function(x){return {l:x.b,v:x.t}}),
     kd=(tot.t0||0)+(tot.t1||0),nmn=(tot.t2||0)+(tot.t3||0);
-  return '<div class="dvx"><div class="dvt"><b>📊 Bảng điều hành KPI giải ngân đến ngày '+esc(d.moc.nhan)+'</b><span>KBNN khu vực VIII · địa bàn Tuyên Quang · số THBC · đơn vị: tỷ đồng</span></div>'+
-    dvBanner([['Giải ngân lũy kế',dvN(T/1e3),'tỷ đồng'],['Vốn kéo dài',dvN(kd/1e3),'tỷ đồng',T?Math.round(kd*100/T)+'% tổng giải ngân':''],['Vốn năm',dvN(nmn/1e3),'tỷ đồng',T?Math.round(nmn*100/T)+'% tổng giải ngân':''],['Phòng NV2 đã tiếp nhận',xn+'/'+n,'',n-xn?(n-xn)+' phòng chưa được tiếp nhận':'đủ cả '+n+' phòng']])+
+  return '<div class="dvx">'+
     dvSec('Theo phòng giao dịch','xác nhận số liệu và giải ngân của từng phòng')+'<div class="dvg">'+
     dvCard('Tiến độ tiếp nhận số liệu','các phòng giao dịch',dvGauge(xn,n,xn+'/'+n,'phòng NV2 đã tiếp nhận','#0d9488')+dvSeg([{l:'NV2 đã tiếp nhận',v:st.xn,c:'#0d9488'},{l:'Chờ duyệt',v:st.gui,c:'#2563eb'},{l:'Đang soạn',v:st.nhap,c:'#d97706'},{l:'Chưa xử lý',v:st.cho,c:'#8b95a9'}]),5)+
     dvCard('Giải ngân theo phòng giao dịch','chia theo 4 nhóm vốn',dvStack(rk,nm,DVC,1e3),7)+
@@ -2359,8 +2358,7 @@ function kpBoardPgd(d,m,tot){
     top=(d.top||[]).slice(0,10).map(function(x){return {l:x.b,v:x.t}}),
     cols=[{l:'Kéo dài',v:Math.max(kd,0)},{l:'Vốn năm '+yr,v:Math.max(nmn,0)},{l:'Thanh toán KLHT',v:Math.max(T-tu,0)},{l:'Tạm ứng',v:Math.max(tu,0)}],
     xnOk=m.tt==='xn'||m.tt==='xn_dc';
-  return '<div class="dvx"><div class="dvt"><b>📊 Bảng điều hành KPI của phòng đến ngày '+esc(d.moc.nhan)+'</b><span>số THBC · đơn vị: tỷ đồng</span></div>'+
-    dvBanner([['Giải ngân lũy kế',dvN(T/1e3),'tỷ đồng'],['Vốn kéo dài',dvN(kd/1e3),'tỷ đồng',T?Math.round(kd*100/T)+'% tổng giải ngân':''],['Vốn năm '+yr,dvN(nmn/1e3),'tỷ đồng',T?Math.round(nmn*100/T)+'% tổng giải ngân':''],['Xác nhận số liệu',xnOk?'Đã xác nhận':'Chưa xác nhận','',xnOk?'':'Vào mục Số liệu & xác nhận để xác nhận']])+
+  return '<div class="dvx">'+
     dvSec('Cơ cấu giải ngân','của phòng theo 4 nhóm vốn')+'<div class="dvg">'+
     dvCard('Cơ cấu giải ngân','kéo dài / năm × KLHT / tạm ứng',dvDonut(cs,dvN(T/1e3),'tỷ đồng lũy kế'),5)+
     dvCard('So sánh các nhóm','tỷ đồng',dvCols(cols,'#a31d2f',1e3),7)+
