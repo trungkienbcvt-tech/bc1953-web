@@ -2292,7 +2292,7 @@ function kpSt(x){return x.e0+x.e1+x.e2+x.e3}
 function kpTh(x){return x.t0+x.t1+x.t2+x.t3}
 function kpPr(x){return x.p0+x.p1+x.p2+x.p3}
 function kpParse(s){s=String(s==null?'':s).replace(/\s/g,'');if(s==='')return NaN;if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');return /^\d+(\.\d+)?$/.test(s)?Number(s):NaN}
-function kpVal(x){return String(Math.round(x*1e6)/1e6).replace('.',',')}
+function kpVal(x){return String(Math.round(x))}
 function kpLech(l){var a=Math.round(Math.abs(l)*10)/10;return a<0.5?'–':(l<0?'−':'+')+a.toLocaleString('vi-VN',{maximumFractionDigits:1})}
 function kpLoad(cb,force){
   if(S.kp&&!force&&!S.kp.stale){cb();return}
@@ -2526,10 +2526,10 @@ function kpDuyet(d,hasProp){
     var t=[x.t0,x.t1,x.t2,x.t3],p=[x.p0,x.p1,x.p2,x.p3],ch=[];t.forEach(function(v,i){if(Math.abs(p[i]-v)>0.0005)ch.push('<div>'+LB[i]+': <s style="color:#9a8a8e">'+fmt(v)+'</s> → <b>'+fmt(p[i])+'</b></div>')});
     h+='<tr><td>'+n+'</td><td style="text-align:left;font-weight:600">'+esc(x.b)+'</td><td style="text-align:left;font-size:13px">'+ch.join('')+'</td><td><b>'+kpLech(kpPr(x)-kpTh(x))+'</b></td><td style="text-align:left;font-style:italic">'+esc(x.ly)+'</td></tr>'});
   return h+'</tbody></table></div></div>'}
-function kpRowVals(tr){return [].map.call(tr.querySelectorAll('.ki'),function(i){return kpParse(i.value)})}
+function kpRowVals(tr){return [].map.call(tr.querySelectorAll('.ki'),function(i){return kpParse(i.value)}).map(function(x){return isNaN(x)?x:Math.round(x)})}
 function kpLy(tr){return tr.nextElementSibling.querySelector('.kly')}
 function kpUpdRow(tr){
-  var t=tr.getAttribute('data-t').split(',').map(Number),v=kpRowVals(tr),ok=v.every(function(x){return !isNaN(x)}),khac=ok&&v.some(function(x,i){return Math.abs(x-t[i])>0.0005}),ly=kpLy(tr);
+  var t=tr.getAttribute('data-t').split(',').map(function(x){return Math.round(Number(x))}),v=kpRowVals(tr),ok=v.every(function(x){return !isNaN(x)}),khac=ok&&v.some(function(x,i){return Math.abs(x-t[i])>0.0005}),ly=kpLy(tr);
   tr.classList.toggle('sai',!ok);tr.classList.toggle('khac',khac);[].forEach.call(tr.querySelectorAll('.ki'),function(inp,i){var sm=inp.parentNode.querySelector('.kth'),vv=kpParse(inp.value);if(sm)sm.style.display=(!isNaN(vv)&&Math.abs(vv-t[i])>0.0005)?'block':'none'});ly.classList.toggle('thieu',khac&&ly.value.trim().length<3);tr.nextElementSibling.classList.toggle('open',khac||ly.value.trim().length>0);
   if(ok){var c=kp9({e0:v[0],e1:v[1],e2:v[2],e3:v[3]},'e');[0,1,2,3,6].forEach(function(i){var e=tr.querySelector('.kq'+i);if(e)e.textContent=fmt(c[i])})}
   kpTally()}
@@ -2537,7 +2537,7 @@ function kpTally(){
   var dirty=0,thieu=0,sai=0,khacN=0;
   [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return (x.khoa||(x.gk||[])[0])===r.getAttribute('data-k')})[0]||{},vv=kpRowVals(r),l=kpLy(r).value.trim();
     if(vv.some(isNaN)){sai++;return}
-    var tt=r.getAttribute('data-t').split(',').map(Number),kh=vv.some(function(x,i){return Math.abs(x-tt[i])>0.0005}),ch=vv.some(function(x,i){return Math.abs(x-[s.p0,s.p1,s.p2,s.p3][i])>0.0005})||(kh&&l!==(s.ly||''));
+    var tt=r.getAttribute('data-t').split(',').map(function(x){return Math.round(Number(x))}),kh=vv.some(function(x,i){return Math.abs(x-tt[i])>0.0005}),ch=vv.some(function(x,i){return Math.abs(x-Math.round([s.p0,s.p1,s.p2,s.p3][i]))>0.0005})||(kh&&l!==(s.ly||''));
     if(ch)dirty++;if(kh){khacN++;if(l.length<3)thieu++}});
   var m=$('kpMsg'),b=$('kpSave'),g=$('kpGui');if(!m)return;
   m.innerHTML=sai?'<span style="color:#b91c1c">Có ô nhập chưa đúng số.</span>':(dirty?'Có <b>'+dirty+'</b> dòng thay đổi chưa lưu'+(thieu?' · <span style="color:#b91c1c">'+thieu+' dòng chưa nêu lý do</span>':'')+'.':(khacN?'Đã lưu tạm <b>'+khacN+'</b> dòng đề nghị điều chỉnh. Bấm <b>Gửi phê duyệt điều chỉnh</b> khi xong.':'Chưa có đề nghị điều chỉnh nào.'));
@@ -2546,7 +2546,7 @@ function kpGather(){
   var items=[],bad=[];
   [].forEach.call($('main').querySelectorAll('tr.kmain[data-k]'),function(r){var s=S.kp.rows.filter(function(x){return (x.khoa||(x.gk||[])[0])===r.getAttribute('data-k')})[0]||{},v=kpRowVals(r),l=kpLy(r).value.trim();
     if(v.some(isNaN)){bad.push(s.b);return}
-    var ch=v.some(function(x,i){return Math.abs(x-[s.p0,s.p1,s.p2,s.p3][i])>0.0005})||(l!==(s.ly||''));if(ch){var it={khoa:r.getAttribute('data-k'),v:v,ly:l},g=r.getAttribute('data-g');if(g)it.g=JSON.parse(g);items.push(it)}});
+    var ch=v.some(function(x,i){return Math.abs(x-Math.round([s.p0,s.p1,s.p2,s.p3][i]))>0.0005})||(l!==(s.ly||''));if(ch){var it={khoa:r.getAttribute('data-k'),v:v,ly:l},g=r.getAttribute('data-g');if(g)it.g=JSON.parse(g);items.push(it)}});
   return {items:items,bad:bad}}
 function kpFit(){var fr=$('kpFrame');if(fr){var ft=document.querySelector('.kpfoot'),nt=document.querySelector('.kpn'),nh=nt?Math.min(nt.offsetHeight,150):0;if(nt)nt.style.maxHeight='150px';var hh=Math.max(380,window.innerHeight-fr.getBoundingClientRect().top-(ft?ft.offsetHeight+30:24)-nh-12);fr.style.height=hh+'px';}var w=document.querySelector('.kpw');if(!w)return;var f=document.querySelector('.kpfoot'),t=w.getBoundingClientRect().top;w.style.maxHeight=Math.max(380,window.innerHeight-t-(f?f.offsetHeight+26:20))+'px'}
 window.addEventListener('resize',function(){try{kpFit()}catch(e){}});
