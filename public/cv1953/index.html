@@ -2478,9 +2478,9 @@ function kpBody(d){
   if(tq)h+=rv+kpNote(d,hasProp);
   else{
   var rows=(th&&S.kpP)?kpLoc(d.rows,S.kpP):d.rows;
-  var gcT=function(x){if(ev==='goc')return '';if(x.gcs&&x.gcs.length&&(ev!=='sau'||x.ok>0))return x.gcs.join('; ');return (x.ly!==undefined&&(ev!=='sau'||x.ok>0))?x.ly:''},gcOn=ev!=='goc'&&rows.some(function(x){return gcT(x)}),
+  var gcT=function(x){if(ev==='goc')return '';if(x.gcs&&x.gcs.length&&(ev!=='sau'||x.ok>0))return x.gcs.join('; ');return (x.ly!==undefined&&(ev!=='sau'||x.ok>0))?x.ly:''},gcOn=ev!=='goc'&&!ed&&rows.some(function(x){return gcT(x)}),
     gcCell=function(x){return gcOn?'<td class="gn" style="text-align:left;font-size:12px;white-space:normal;color:#92400e">'+esc(x.k==='row'||x.k==='nhom'?gcT(x):'')+'</td>':''};
-  h+='<div class="card" style="padding:0"><div class="kpw"><table class="bt kt"><colgroup><col style="width:46px"><col style="width:205px">'+'<col>'.repeat(9)+(gcOn?'<col style="width:240px">':'')+'</colgroup>'+kpHdr(gcOn)+'<tbody>';
+  h+='<div class="card" style="padding:0"><div class="kpw"><table class="bt kt"><colgroup><col style="width:46px"><col'+(ed?'':' style="width:205px"')+'>'+[0,1,2,3,4,5,6,7,8].map(function(i){return ed?'<col style="width:'+([4,5,7,8].indexOf(i)>=0?'108px':'74px')+'">':'<col>'}).join('')+(gcOn?'<col style="width:240px">':'')+'</colgroup>'+kpHdr(gcOn)+'<tbody>';
   rows.forEach(function(x){
     var leaf=x.k==='row',cl=x.k==='tot'?'bt-t':(x.k==='khoi'?'bt-k':(x.k==='nhom'?'bt-n':(x.st==='sub'?'bt-s':'bt-i'))),adj=leaf&&(ev==='sau'?x.ok>0:x.ly!==undefined);
     if(leaf&&ed&&(!x.gop||x.gk)){var at='data-k="'+esc(x.khoa||x.gk[0])+'"'+(x.gop?' data-g="'+esc(JSON.stringify(x.gk))+'"':'')+' data-t="'+[x.t0,x.t1,x.t2,x.t3].join(',')+'"',c9=kp9(x,'p'),KI={4:0,5:1,7:2,8:3},ek=['p0','p1','p2','p3'],tv=[x.t0,x.t1,x.t2,x.t3];
