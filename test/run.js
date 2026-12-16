@@ -420,6 +420,8 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     assert((await X.xuatKpi(lap20, '2026-10-15', 'xlsx', 'goc')).b64.length > 1000);
     await assert.rejects(() => K.vbLay(lap20, '2026-10-15'), /Không có quyền/); await K.vbLuu(th, '2026-10-15', { so: '1725', ngay: '16/10/2026', nguoiKy: 'Đặng Kim Liên' }); const cv = await X.xuatCongVan(th, '2026-10-15', 'sau'); assert(cv.name.endsWith('.docx') && cv.b64.length > 1500); require('fs').writeFileSync('/tmp/cv_test.docx', Buffer.from(cv.b64, 'base64'));
     await K.moLai(tp20, '2026-10-15'); const bo = await K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, v: [x0.t0, x0.t1, x0.t2, x0.t3] }]); assert.strictEqual(bo.ds.find((d) => d.pgd === P20).tt, 'cho', 'nhập lại đúng THBC = không còn điều chỉnh');
+    { const r1 = await K.datHan(th, '2026-10-15', '2026-12-20T15:00'); assert(r1.moc.han === '2026-12-20T15:00', 'đặt hạn xác nhận'); await assert.rejects(() => K.datHan(tp20, '2026-10-15', '2026-12-21T10:00'), /Chỉ cán bộ tổng hợp/); await assert.rejects(() => K.datHan(th, '2026-10-15', 'abc'), /không hợp lệ/);
+      const r2 = await K.datHan(th, '2026-10-15', ''); assert(!r2.moc.han, 'bỏ hạn'); }
     await K.chotMoc(th, '2026-10-15', true); await assert.rejects(() => K.xacNhan(tp20, '2026-10-15'), /đã chốt/); await K.chotMoc(th, '2026-10-15', false);
     // sheet 1953 của cùng file vẫn đọc được ở mục THBC 1953 (chỉ có cột lũy kế)
     const TB = require('../lib/thbc'); const r1953 = await TB.nhap(th, 'doichieu.xlsx', b64); assert.strictEqual(r1953.rows.filter((x) => x.k === 'row' && x.tlk != null).length, 195); await TB.xoa(th);
