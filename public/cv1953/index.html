@@ -2493,6 +2493,8 @@ function kpBody(d){
   if(S.vt==='PGD'){var tt=q.tt||(d.ds[0]||{}).tt,btn='',msg='';
     var TM={xn:'Phòng Nghiệp vụ 2 đã tiếp nhận số liệu.',xn_dc:'Phòng Nghiệp vụ 2 đã tiếp nhận số điều chỉnh.',gui:'Số điều chỉnh đã gửi, chờ Lãnh đạo phòng phê duyệt.',duyet:'Số điều chỉnh đã được phê duyệt, chờ Lãnh đạo phòng xác nhận.',nhap:'Người nhập đang soạn số điều chỉnh, chưa gửi phê duyệt.'};
     msg=TM[tt]||'';
+    var mi0=(d.ds||[])[0]||{};if(tt==='cho'&&mi0.guiT)msg='Người nhập đã gửi Lãnh đạo phòng xác nhận số THBC ('+esc(mi0.guiT)+').';
+    if((ev==='goc'||tq)&&q.guiT)btn+='<button class="pri" id="kpGuiT">📨 Gửi Lãnh đạo phòng xác nhận (không điều chỉnh)</button>';
     if((ev==='goc'||tq)&&q.xnThbc)btn+='<button class="pri" id="kpXn" data-lo="thbc">✔ Xác nhận số liệu</button>';
     if(ev==='de'&&q.sua){msg='Chưa có thay đổi.';btn+='<button class="mini" id="kpSave" disabled>💾 Lưu tạm</button><button class="kpsave" id="kpGui" disabled>📨 Gửi phê duyệt điều chỉnh</button>'}
     if((ev==='de'||tq)&&q.pheDuyet)btn+='<button class="mini" id="kpTra">↩ Trả lại người nhập</button><button class="pri" id="kpDuyet">✔ Phê duyệt số điều chỉnh</button>';
@@ -2585,6 +2587,7 @@ function bindKp(){
   if($('kpGui'))$('kpGui').onclick=function(){var g0=kpGather();if(g0.bad.length){toast('Có ô nhập chưa đúng số: '+g0.bad[0],7000);return}
     hoi('<b>Gửi phê duyệt số điều chỉnh đến ngày '+esc(d.moc.nhan)+'?</b><br><small>Sau khi gửi, người nhập không sửa được cho đến khi Lãnh đạo phòng phê duyệt hoặc trả lại.</small>','Gửi phê duyệt').then(function(v){if(!v)return;var p=kpLuuRun();if(!p)return;
       p.then(function(){return run('kpiGui',S.token,d.moc.id)}).then(function(r){S.kp=r;S.kpD={};toast('Đã gửi Lãnh đạo phòng phê duyệt số điều chỉnh.',5000);drawKpi(S.tab)}).catch(function(e){toast(msg(e),12000)})})};
+  if($('kpGuiT'))$('kpGuiT').onclick=function(){hoi('<b>Gửi Lãnh đạo phòng xác nhận số liệu đến ngày '+esc(d.moc.nhan)+'?</b><br><small>Phòng không có điều chỉnh: Lãnh đạo phòng sẽ xác nhận đúng số THBC. Nếu cần ghi nhận số khác, hãy chọn Số đề nghị điều chỉnh thay vì gửi.</small>','Gửi').then(function(v){if(!v)return;run('kpiGuiThbc',S.token,d.moc.id).then(function(r){S.kp=r;S.kpD={};toast('Đã gửi Lãnh đạo phòng xác nhận.',5000);drawKpi(S.tab)}).catch(function(e){toast(msg(e),10000)})})};
   if($('kpDuyet'))$('kpDuyet').onclick=function(){hoi('<b>Phê duyệt số điều chỉnh đến ngày '+esc(d.moc.nhan)+'?</b><br><small>Số đề nghị của người nhập sẽ thay số THBC ở các dòng điều chỉnh. Sau đó bạn cần bấm Xác nhận số điều chỉnh ở mục Số sau điều chỉnh.</small>','Phê duyệt').then(function(v){if(!v)return;
     run('kpiPheDuyet',S.token,d.moc.id).then(function(r){S.kp=r;S.kpView='sau';toast('Đã phê duyệt số điều chỉnh. Xem mục Số sau điều chỉnh để xác nhận.',6000);drawKpi(S.tab)}).catch(function(e){toast(msg(e),10000)})})};
   if($('kpTra'))$('kpTra').onclick=function(){hoi('<b>Trả lại người nhập?</b><br><small>Số đề nghị điều chỉnh quay về bản nháp để người nhập sửa và gửi lại.</small>','Trả lại').then(function(v){if(!v)return;
