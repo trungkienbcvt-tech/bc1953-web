@@ -1086,7 +1086,7 @@ function drawHome(){
       if(chua)T(late?'r':'i','📤',chua+' phòng chưa gửi BC 1953',late?late+' phòng đã quá hạn / gửi chậm':'Theo dõi tiến độ gửi','Theo dõi','tq');
       if(!(cv==='TTH'?pd0(L):cho)&&!chua)tasks.push('<div class="hint" style="margin:8px 2px">✓ Tất cả '+L.length+' phòng đã gửi BC 1953, không có việc nào cần xử lý.</div>');
     }
-    var han=wf&&wf.hanMs&&wf.hanMs.pgd?'<div class="hmd"><span class="clk">⏰</span><div><small>Hạn gửi báo cáo kỳ '+esc(wf.ky)+'</small><b>'+esc(wf.hanHienThi.pgd)+'</b> '+cd(wf.hanMs.pgd,pg&&me&&['Chưa gửi','Bị trả lại'].indexOf(me.tt)<0)+'</div>'+hdb+'</div>':(wf?'<div class="hmd"><span class="clk">⏰</span><div><small>Kỳ báo cáo</small><b>'+esc(wf.ky)+'</b><small>Chưa đặt hạn</small></div></div>':'');
+    var han=wf&&wf.hanMs&&wf.hanMs.pgd?'<div class="hmd"><span class="clk">⏰</span><div><small>Hạn gửi báo cáo kỳ '+esc(wf.ky)+'</small><b>'+esc(wf.hanHienThi.pgd)+'</b> '+cd(wf.hanMs.pgd,pg&&me&&['Chưa gửi','Bị trả lại'].indexOf(me.tt)<0)+'</div>'+hdb+'</div>':'';
     var who=(S.info.hoten||S.ten),role=pg?(S.info.cvTen||'')+' · '+esc(S.info.donvi||S.ten):(S.vt==='TH'?'Cán bộ tổng hợp toàn tỉnh':'Phòng Nghiệp vụ 2');
     var tl=function(ic,t,sub,attr){return '<'+(attr.href?'a class="k'+attr.k+'" href="'+attr.href+'"'+(attr.ext?' target="_blank" rel="noopener"':''):'button class="t k'+attr.k+'" data-hg="'+attr.tab+'"')+'><span class="ic">'+ic+'</span><div><b>'+t+'</b><span class="s">'+sub+'</span></div></'+(attr.href?'a':'button')+'>'};
     var hr=new Date().getHours(),chao=hr<11?'Chào buổi sáng':(hr<13?'Chào buổi trưa':(hr<18?'Chào buổi chiều':'Chào buổi tối')),
