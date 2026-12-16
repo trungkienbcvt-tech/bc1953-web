@@ -355,12 +355,12 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     {
       const T37 = require('../lib/tt37'), L2 = require('../lib/logic'), BDPT = 'Ban điều phối các dự án vốn nước ngoài tỉnh Tuyên Quang';
       const goi0 = M.api.goi, kqk = { khoi: [{ pgd: 'Phòng giao dịch 20', tong: [0, 0, 0, 0, 0], da: { 111: { ma: '111', ten: 'A', v: [9, 8, 7, 6, 5], kh: [0, 0] } } }, { pgd: 'Phòng Nghiệp vụ 2', tong: [0, 0, 0, 0, 0], da: { 333: { ma: '333', ten: 'C', v: [9, 1, 2, 3, 4], kh: [0, 0] } } }], lech: [], loi: [], ngay: '2026-11-30' };
-      M.api.goi = async (fn) => { if (fn === 'cv_dm_ban_do') return [['111', 'A', mauT, mauT, 'Phòng giao dịch số 20'], ['333', 'C', BDPT, BDPT, 'Phòng Nghiệp vụ 2'], ['444', 'D', '', '', '']]; if (fn === 'cv_dm_cdt_ten') return { ten: [mauT, BDPT], lon: [mauT, BDPT], tt: {} }; return { ok: true }; };
+      M.api.goi = async (fn) => { if (fn === 'cv_dm_ban_do') return [['111', 'A', mauT, mauT, 'Phòng giao dịch số 20'], ['333', 'C', BDPT.replace('điều', 'Điều'), BDPT.replace('điều', 'Điều'), 'Phòng Nghiệp vụ 2'], ['444', 'D', '', '', '']]; if (fn === 'cv_dm_cdt_ten') return { ten: [mauT, BDPT.replace('điều', 'Điều')], lon: [mauT, BDPT.replace('điều', 'Điều')], tt: {} }; return { ok: true }; };
       process.env.TONGHOP_KHOA = 'k'; M._reset && M._reset();
       await L2._.db().q('DELETE FROM kv WHERE k=$1', ['dmup:t85so']);
       const g0 = await T37._ganCdt(kqk), d0 = await T37._dongKpi(g0); assert(!d0.t85 && d0.dong.length === 2 && d0.dong.find((x) => x.ten === mauT).v[0] === 8, 'chưa có TT85: lấy toàn bộ theo TT37');
       await L2._.db().q('INSERT INTO kv (k,v) VALUES ($1,$2) ON CONFLICT (k) DO UPDATE SET v=excluded.v', ['dmup:t85so', JSON.stringify({ ngay: '2026-11-30', so: { 111: { 2470: [1e6, 2e6, 3e6, 4e6] }, 333: { 2461: [5e6, 0, 0, 0] }, 444: { 2470: [1e6, 0, 0, 0] } } })]);
-      const d1 = await T37._dongKpi(g0), a = d1.dong.find((x) => x.ten === mauT), b = d1.dong.filter((x) => x.ten === BDPT);
+      const d1 = await T37._dongKpi(g0), a = d1.dong.find((x) => x.ten === mauT), b = d1.dong.filter((x) => /điều phối/i.test(x.ten));
       assert(d1.t85 && a && a.pgd === 'Phòng giao dịch 20' && a.v.join() === '1,2,3,4', 'số TT85 theo dự án, đổi sang triệu đồng');
       assert(b.length === 1 && b[0].v.join() === '1,2,3,4' && b[0].pgd === 'Phòng Nghiệp vụ 2', 'Ban điều phối lấy theo TT37, bỏ số TT85');
       assert(d1.chuaKhop.length === 1 && d1.chuaKhop[0].ma === '444', 'dự án TT85 chưa có chủ đầu tư được báo riêng');
