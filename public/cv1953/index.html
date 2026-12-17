@@ -2359,7 +2359,7 @@ function kpTq(d){
 function kpBoardPgd(d,m,tot){
   var nm=['Kéo dài · thanh toán KLHT','Kéo dài · tạm ứng','Vốn năm · thanh toán KLHT','Vốn năm · tạm ứng'],T=kpTh(tot),yr=String(d.moc.nhan).slice(-4),
     cs=nm.map(function(l,i){return {l:l,v:Math.max(tot['t'+i]||0,0),c:DVC[i]}}),kd=(tot.t0||0)+(tot.t1||0),nmn=(tot.t2||0)+(tot.t3||0),tu=(tot.t1||0)+(tot.t3||0),
-    top=(d.top||[]).map(function(x){return {l:x.b,v:x.t}}),
+    top=(d.topAll||d.top||[]).map(function(x){return {l:x.b,v:x.t}}),
     cols=[{l:'Kéo dài',v:Math.max(kd,0)},{l:'Vốn năm '+yr,v:Math.max(nmn,0)},{l:'Thanh toán KLHT',v:Math.max(T-tu,0)},{l:'Tạm ứng',v:Math.max(tu,0)}],
     xnOk=m.tt==='xn'||m.tt==='xn_dc';
   return '<div class="dvx">'+
