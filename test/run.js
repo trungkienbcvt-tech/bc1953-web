@@ -422,11 +422,11 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     const pd = await K.pheDuyet(tp20, '2026-10-15'); assert.strictEqual(pd.ds.find((d) => d.pgd === P20).tt, 'xn_dc'); assert(!pd.quyen.xnDc && !pd.quyen.xnThbc && !pd.quyen.sua && pd.quyen.moLai && Math.abs(pd.rows.find((x) => x.khoa === x0.khoa).e0 - (x0.t0 + 5)) < 1e-6, 'duyệt xong số sau điều chỉnh thay số THBC');
     await assert.rejects(() => K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, v: null }]), /đã xác nhận/);
     { const ed = await X.xuatKpiDc(th, '2026-10-15'); assert(/\.xlsx$/.test(ed.name) && ed.b64.length > 1000, 'xuất Excel bảng phòng ghi nhận khác THBC'); }
-    { const ldN = await lg('Trưởng phòng Tổng hợp'); let r0 = await K.lay(th, '2026-10-15'); assert(r0.nv2.tt === 'chua' && r0.qn2.gui && !r0.qn2.duyet, 'NV2: người nhập được gửi');
+    { const ldN = await lg('Trưởng phòng Tổng hợp'); let r0 = await K.lay(th, '2026-10-15'); assert(r0.nv2.tt === 'chua' && r0.qn2.gui && !r0.qn2.duyet, 'NV2: người nhập được gửi'); r0 = await K.lay(ldN, '2026-10-15'); assert(r0.qn2.duyet && !r0.qn2.tra && !r0.qn2.gui, 'lãnh đạo duyệt trực tiếp khi chưa gửi');
       await assert.rejects(() => K.nv2PheDuyet(th, '2026-10-15'), /Chỉ Lãnh đạo/); await assert.rejects(() => K.nv2Gui(tp20, '2026-10-15'), /Chỉ Phòng Nghiệp vụ 2|Chỉ người nhập/);
       r0 = await K.nv2Gui(th, '2026-10-15'); assert(r0.nv2.tt === 'gui' && !r0.qn2.gui && !r0.qn2.duyet); await assert.rejects(() => K.nv2Gui(th, '2026-10-15'), /đã gửi/);
       r0 = await K.lay(ldN, '2026-10-15'); assert(r0.qn2.duyet && r0.qn2.tra && !r0.qn2.gui, 'lãnh đạo NV2 thấy nút duyệt/trả');
-      await assert.rejects(() => K.nv2TraLai(ldN, '2026-10-15', ''), /lý do/); r0 = await K.nv2TraLai(ldN, '2026-10-15', 'Sửa lại số Xã Thuận Hòa'); assert(r0.nv2.tt === 'tra' && r0.nv2.lyDo.includes('Thuận Hòa') && r0.qn2.duyet === false);
+      await assert.rejects(() => K.nv2TraLai(ldN, '2026-10-15', ''), /lý do/); r0 = await K.nv2TraLai(ldN, '2026-10-15', 'Sửa lại số Xã Thuận Hòa'); assert(r0.nv2.tt === 'tra' && r0.nv2.lyDo.includes('Thuận Hòa') && r0.qn2.duyet === true && r0.qn2.tra === false);
       r0 = await K.lay(th, '2026-10-15'); assert(r0.qn2.gui, 'bị trả lại thì gửi lại được'); await K.nv2Gui(th, '2026-10-15'); r0 = await K.nv2PheDuyet(ldN, '2026-10-15'); assert(r0.nv2.tt === 'duyet' && r0.nv2.nguoi, 'lãnh đạo NV2 phê duyệt'); }
     const tt = await K.lay(th, '2026-10-15'); assert(Math.abs(tt.rows.find((x) => x.k === 'tot').e0 - tt.rows.find((x) => x.k === 'tot').t0 - 5) < 1e-6, 'tổng toàn tỉnh lấy số phòng ghi nhận'); assert(tt.vb && tt.vb.tong.tong > 0);
     for (const f of ['xlsx', 'pdf']) { const ex = await X.xuatKpi(th, '2026-10-15', f, 'sau'); assert(ex.b64.length > 1000); }
