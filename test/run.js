@@ -421,6 +421,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
     const tl = await K.traLai(tp20, '2026-10-15'); assert.strictEqual(tl.ds.find((d) => d.pgd === P20).tt, 'nhap'); await K.guiDuyet(lap20, '2026-10-15');
     const pd = await K.pheDuyet(tp20, '2026-10-15'); assert.strictEqual(pd.ds.find((d) => d.pgd === P20).tt, 'xn_dc'); assert(!pd.quyen.xnDc && !pd.quyen.xnThbc && !pd.quyen.sua && pd.quyen.moLai && Math.abs(pd.rows.find((x) => x.khoa === x0.khoa).e0 - (x0.t0 + 5)) < 1e-6, 'duyệt xong số sau điều chỉnh thay số THBC');
     await assert.rejects(() => K.luuDc(lap20, '2026-10-15', [{ khoa: x0.khoa, v: null }]), /đã xác nhận/);
+    { const ed = await X.xuatKpiDc(th, '2026-10-15'); assert(/\.xlsx$/.test(ed.name) && ed.b64.length > 1000, 'xuất Excel bảng phòng ghi nhận khác THBC'); }
     const tt = await K.lay(th, '2026-10-15'); assert(Math.abs(tt.rows.find((x) => x.k === 'tot').e0 - tt.rows.find((x) => x.k === 'tot').t0 - 5) < 1e-6, 'tổng toàn tỉnh lấy số phòng ghi nhận'); assert(tt.vb && tt.vb.tong.tong > 0);
     for (const f of ['xlsx', 'pdf']) { const ex = await X.xuatKpi(th, '2026-10-15', f, 'sau'); assert(ex.b64.length > 1000); }
     { const h = Buffer.from((await X.xuatKpi(th, '2026-10-15', 'pdf', 'sau')).b64, 'base64').toString('utf8'); assert(/Ghi chú \(lý do điều chỉnh\)/.test(h), 'biểu KPI có cột Ghi chú khi có điều chỉnh'); }
