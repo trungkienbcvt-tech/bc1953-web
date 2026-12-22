@@ -968,11 +968,18 @@ function show(t){nbDuyet();S.tab=t;try{sessionStorage.setItem('cv1953t',t)}catch
 var KP37={m:'37',ten:'',b64:'',kt:null,dang:0,ct:0,pgd:'*'},KP85={m:'85',ten:'',b64:'',kt:null,dang:0,ct:0,pgd:'*'},KPF=KP37;
 function kpfKiem(){var K0=KPF;KPF.dang=1;KPF.kt=null;drawKpf();
   run(K0.m==='85'?'kpiTt85Kiem':'kpiTuFileKiem',S.token,K0.ten,K0.b64,S.vt==='PGD'?'':K0.pgd).then(function(r){K0.kt=r;K0.dang=0;if(KPF===K0&&/^kpf/.test(S.tab))drawKpf()}).catch(function(e){K0.dang=0;K0.kt=null;toast(msg(e),8000);if(KPF===K0&&/^kpf/.test(S.tab))drawKpf()})}
+function kpfGn(){var e=$('kpfGn');if(!e)return;
+  run('kpiTt85Ganhat',S.token).then(function(r){e=$('kpfGn');if(!e)return;
+    if(!r.co){e.innerHTML='<b>📌 Báo cáo gần nhất:</b> <span class="hint">chưa có. Mỗi lần xuất Excel, hệ thống tự lưu lại báo cáo mới nhất để mở lại khi cần.</span>';return}
+    var d=new Date(r.luc),p2=function(n){return ('0'+n).slice(-2)};
+    e.innerHTML='<b>📌 Báo cáo gần nhất đã lưu:</b> '+esc(r.pham||'')+' · số liệu đến ngày <b>'+(r.ngay?r.ngay.split('-').reverse().join('/'):'—')+'</b> · lập lúc '+p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+(r.nguoi?' · '+esc(r.nguoi):'')+(r.file?' · file '+esc(r.file):'')+' <button id="kpfGt" class="mini">⬇ Tải lại báo cáo này</button> <span class="hint">(mỗi lần xuất mới sẽ thay thế bản này)</span>';
+    $('kpfGt').onclick=function(){xuat(function(){return run('kpiTt85Tai',S.token)},this,'xlsx')}}).catch(function(){if($('kpfGn'))$('kpfGn').innerHTML=''})}
 function drawKpf(){KPF=S.tab==='kpf85'?KP85:KP37;var m=$('main'),kt=KPF.kt,h='',is85=KPF.m==='85';
   h='<div class="dmwarn" style="background:#f0f9ff;border-color:#bae6fd">'+(is85?'<b>📥 Báo cáo kế hoạch vốn và giải ngân theo chủ đầu tư từ file TT85</b><p class="hint" style="margin:6px 0 0">Chọn file <b>TT85</b> (Báo cáo quyết toán – có cột "Mã dự án đầu tư"). Hệ thống xếp số liệu từng dự án vào chủ đầu tư theo <b>Danh mục dùng chung</b> (phòng giao dịch xác định theo mã KBNN), kiểm tra thông tin dự án rồi xuất Excel <b>6 cột</b>: Tổng số KHV (kéo dài · năm) và Tổng số giải ngân (kéo dài · năm). '+(S.vt==='PGD'?'Chỉ lấy số liệu của <b>'+esc(S.pgd||'phòng mình')+'</b>. ':'')+'File chỉ dùng để lập báo cáo, <b>không lưu vào hệ thống</b>.</p>':'<b>📥 Báo cáo giải ngân theo chủ đầu tư từ file TT37</b><p class="hint" style="margin:6px 0 0">Chọn file báo cáo kết quả thanh toán vốn đầu tư công theo mẫu <b>TT37 (Biểu 01b/TTKHN)</b>. Hệ thống '+(S.vt==='PGD'?'chỉ lấy số liệu của <b>'+esc(S.pgd||'phòng mình')+'</b>':'lấy số liệu của phòng được chọn bên dưới (hoặc tất cả các phòng có trong file)')+', kiểm tra <b>thông tin dự án trong Danh mục dùng chung</b>, rồi xuất Excel 9 cột giống báo cáo đánh giá KPI (tổng cộng · kéo dài · năm này; thanh toán KLHT · tạm ứng). File chỉ dùng để lập báo cáo, <b>không lưu vào hệ thống</b>.</p>')+'</div>'+
    '<div class="expb"><input type="file" id="kpfF" accept=".xlsx" style="display:none"><button class="pri" id="kpfB">📂 Chọn file '+(is85?'TT85':'TT37')+' (.xlsx)</button><span id="kpfN" class="hint">'+(KPF.ten?esc(KPF.ten):'Chưa chọn file')+'</span> <button id="kpfX"'+(kt&&kt.ok&&!KPF.dang?'':' disabled')+'>⬇ Xuất Excel theo chủ đầu tư</button>'+(KPF.b64?' <button id="kpfK"'+(KPF.dang?' disabled':'')+'>🔄 Kiểm tra lại</button>':'')+'</div>';
   if(S.vt!=='PGD')h+='<div style="margin-top:10px;font-size:14px"><b>Phòng:</b> <select id="kpfP" style="margin-left:6px"><option value="*"'+(KPF.pgd==='*'?' selected':'')+'>Tất cả các phòng trong file</option>'+PGDS.map(function(p){return '<option value="'+esc(p)+'"'+(KPF.pgd===p?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></div>';
   h+='<div style="margin-top:10px;font-size:14px"><b>Mức chi tiết khi xuất:</b> <label style="margin:0 12px"><input type="radio" name="kpfM" value="0"'+(KPF.ct?'':' checked')+'> Theo chủ đầu tư (gộp đơn vị trực thuộc vào chủ đầu tư lớn)</label><label><input type="radio" name="kpfM" value="1"'+(KPF.ct?' checked':'')+'> Chi tiết đến chủ đầu tư trực thuộc</label></div>';
+  if(is85)h+='<div id="kpfGn" class="dmwarn" style="margin-top:10px;background:#f8fafc;border-color:#e2e8f0"><span class="hint">⏳ Đang kiểm tra báo cáo đã lưu...</span></div>';
   if(KPF.dang)h+='<p class="hint" style="margin-top:10px">⏳ Đang đọc file và kiểm tra thông tin dự án...</p>';
   if(kt){
     var tb=function(rs,cs){return '<div style="overflow:auto;max-height:340px;margin-top:8px"><table class="tbl" style="width:100%"><thead><tr><th>Mã DA</th><th>Tên dự án</th><th>'+cs+'</th></tr></thead><tbody>'+rs.map(function(x){return '<tr><td>'+esc(x.ma)+'</td><td>'+esc(x.ten||'')+'</td><td>'+esc(x.loai?x.loai.join('; '):(x.lk!=null?'Lũy kế '+Number(x.lk).toLocaleString('vi-VN',{maximumFractionDigits:1})+' triệu':''))+'</td></tr>'}).join('')+'</tbody></table></div>'};
@@ -983,13 +990,14 @@ function drawKpf(){KPF=S.tab==='kpf85'?KP85:KP37;var m=$('main'),kt=KPF.kt,h='',
     if(kt.luuY.length)h+='<div class="dmwarn" style="margin-top:10px;background:#fffbeb;border-color:#fde68a"><b>Lưu ý thêm ('+kt.luuY.length+' dự án, không chặn xuất báo cáo):</b>'+tb(kt.luuY,'Nội dung cảnh báo')+'</div>';
   }
   m.innerHTML=h;
+  if(is85)kpfGn();
   $('kpfB').onclick=function(){$('kpfF').click()};
   $('kpfF').onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;if(fl.size>3.2e6){toast('File quá lớn (tối đa khoảng 3 MB).',6000);inp.value='';return}
     var fr=new FileReader();fr.onload=function(){var u=new Uint8Array(fr.result),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));KPF.b64=btoa(s);KPF.ten=fl.name;inp.value='';kpfKiem()};fr.readAsArrayBuffer(fl)};
   if($('kpfK'))$('kpfK').onclick=kpfKiem;
   if($('kpfP'))$('kpfP').onchange=function(){KPF.pgd=this.value;if(KPF.b64)kpfKiem();else drawKpf()};
   if($('kpfDm'))$('kpfDm').onclick=function(){DM.sub='ht';DM.cbL='';show('dm')};
-  $('kpfX').onclick=function(){var b=this;xuat(function(){return run(KPF.m==='85'?'kpiTt85':'kpiTuFile',S.token,KPF.ten,KPF.b64,KPF.ct?1:0,S.vt==='PGD'?'':KPF.pgd)},b,'xlsx')};
+  $('kpfX').onclick=function(){var b=this;xuat(function(){return run(KPF.m==='85'?'kpiTt85':'kpiTuFile',S.token,KPF.ten,KPF.b64,KPF.ct?1:0,S.vt==='PGD'?'':KPF.pgd).then(function(r){if(KPF.m==='85')setTimeout(kpfGn,300);return r})},b,'xlsx')};
   [].forEach.call(m.querySelectorAll('input[name=kpfM]'),function(r){r.onchange=function(){KPF.ct=r.value==='1'?1:0}});
 }
 /* ===== Thanh in PDF / xuất Excel đặt ngay tại từng biểu ===== */

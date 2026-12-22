@@ -365,6 +365,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       const o85 = await X.xuatTt85(th, 'a', 'eA==', 0, '*');
       assert(o85.b64.length > 500 && o85.soDong === 2 && /Toàn_tỉnh/.test(o85.name), 'xuất TT85 toàn tỉnh');
       assert(Math.abs(o85.tong[1] - 11) < 1e-9 && Math.abs(o85.tong[2] - 23) < 1e-9 && Math.abs(o85.tong[4] - 7) < 1e-9 && Math.abs(o85.tong[5] - 12) < 1e-9 && Math.abs(o85.tong[0] - 34) < 1e-9 && Math.abs(o85.tong[3] - 19) < 1e-9, 'tổng 6 cột: ' + o85.tong.join(','));
+      const gn = await X.tt85GanNhat(th); assert(gn.co && /Toàn_tỉnh/.test(gn.name), 'lưu báo cáo gần nhất'); assert((await X.tt85Tai(th)).b64 === o85.b64, 'tải lại đúng bản đã lưu');
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /PGD_20/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
     }
