@@ -366,6 +366,13 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       assert(o85.b64.length > 500 && o85.soDong === 2 && /Toàn_tỉnh/.test(o85.name), 'xuất TT85 toàn tỉnh');
       assert(Math.abs(o85.tong[1] - 11) < 1e-9 && Math.abs(o85.tong[2] - 23) < 1e-9 && Math.abs(o85.tong[4] - 7) < 1e-9 && Math.abs(o85.tong[5] - 12) < 1e-9 && Math.abs(o85.tong[0] - 34) < 1e-9 && Math.abs(o85.tong[3] - 19) < 1e-9, 'tổng 6 cột: ' + o85.tong.join(','));
       const gn = await X.tt85GanNhat(th); assert(gn.co && /Toàn_tỉnh/.test(gn.name), 'lưu báo cáo gần nhất'); assert((await X.tt85Tai(th)).b64 === o85.b64, 'tải lại đúng bản đã lưu');
+      { const sv2 = D._docFileKh; D._docFileKh = () => ({ ngay: '2026-12-22', ten: {}, so: { 111: { 2470: [1e6, 0, 0, 0] }, 999: { 2470: [5e6, 0, 7e6, 0] } } });   // dự án chưa có trong danh mục nhưng giải ngân = 0: không chặn
+        const kz = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(kz.ok && kz.chuaCo.length === 0, 'chưa có trong danh mục nhưng lũy kế = 0: không chặn');
+        D._docFileKh = () => ({ ngay: '2026-12-22', ten: {}, so: { 999: { 2470: [5e6, 2e6, 0, 0] } } });
+        const kc = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(kc.chuaCo.length === 1 && kc.chuaCo[0].ma === '999', 'đã phát sinh giải ngân thì báo'); D._docFileKh = sv2; }
+      { const rowsT = [['Đơn vị tính: triệu đồng'], [], [], [], [null, null, null, 'Mã dự án đầu tư', 'Nội dung', 'Địa điểm mở']].map((r) => r); rowsT[4] = []; rowsT[4][3] = 'Mã dự án đầu tư'; rowsT[4][2] = 'Địa điểm mở tài khoản';
+        const rw = []; rw[2] = '2470'; rw[3] = '1234567'; rw[9] = 1.5; rw[10] = 2.5; rw[15] = 3.5; rw[16] = 4.5; rowsT.push(rw);
+        const kh = D._docT85Kh(rowsT); assert(Math.abs(kh.so['1234567']['2470'][0] - 1.5e6) < 1e-3 && Math.abs(kh.so['1234567']['2470'][3] - 4.5e6) < 1e-3, 'file tính bằng triệu đồng: đổi về đồng'); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /PGD_20/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
     }
