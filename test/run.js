@@ -355,6 +355,19 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       await assert.rejects(() => X.xuatKpiTuFile(p20, 'a', 'eA=='), /thiếu thông tin/);
       M.api.goi = mgoi; T37._docFile = sv;
     }
+    // BC theo chủ đầu tư từ file TT85: 6 cột tổng số KHV / giải ngân
+    {
+      const D = require('../lib/dmup'), sv85 = D._docFileKh, goi85 = M.api.goi;
+      D._docFileKh = () => ({ ngay: '2026-12-15', ten: { 111: 'A', 222: 'B' }, so: { 111: { 2470: [1e6, 2e6, 3e6, 4e6] }, 222: { 2471: [10e6, 5e6, 20e6, 8e6] } } });
+      M.api.goi = async (fn) => { if (fn === 'cv_dm_ban_do') return [['111', 'A', mauT, mauT, 'Phòng giao dịch số 20'], ['222', 'B', mauT, mauT, 'Phòng giao dịch số 21']]; if (fn === 'cv_dm_cdt_ten') return { ten: [mauT], lon: [mauT], tt: {} }; return { ok: true }; };
+      process.env.TONGHOP_KHOA = 'k'; M._reset && M._reset();
+      const k85 = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(k85.ok && k85.soDa === 2, 'kiểm tra TT85');
+      const o85 = await X.xuatTt85(th, 'a', 'eA==', 0, '*');
+      assert(o85.b64.length > 500 && o85.soDong === 2 && /Toàn_tỉnh/.test(o85.name), 'xuất TT85 toàn tỉnh');
+      assert(Math.abs(o85.tong[1] - 11) < 1e-9 && Math.abs(o85.tong[2] - 23) < 1e-9 && Math.abs(o85.tong[4] - 7) < 1e-9 && Math.abs(o85.tong[5] - 12) < 1e-9 && Math.abs(o85.tong[0] - 34) < 1e-9 && Math.abs(o85.tong[3] - 19) < 1e-9, 'tổng 6 cột: ' + o85.tong.join(','));
+      const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /PGD_20/.test(o85p.name), 'PGD chỉ phòng mình');
+      D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
+    }
     // BC KPI: số TT85 theo dự án (đơn vị đồng → triệu), riêng Ban điều phối vốn nước ngoài lấy theo TT37
     {
       const T37 = require('../lib/tt37'), L2 = require('../lib/logic'), BDPT = 'Ban điều phối các dự án vốn nước ngoài tỉnh Tuyên Quang';
