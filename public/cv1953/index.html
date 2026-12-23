@@ -877,7 +877,7 @@ function drawTabs(){
   var G=[{id:'gchung',v:thv,t:'🗂 Danh mục dùng chung',it:[['cbq','Cán bộ chuyên quản'],['cdt','Danh mục chủ đầu tư'],['dm','Danh mục dự án']]}]
    .concat(vt0!=='PGD'?[{id:'gcn',v:thv,t:'🔄 Cập nhật dữ liệu',it:[['dmup','📤 Dự án mới từ B501/TT85'],['tt37','📥 Tải số liệu THBC (TT37)']]}]:[])
    .concat(M?[{id:'g1953',v:'',t:'📑 BC 1953',it:[],sub:[{id:'g1953n',v:nvv,t:'Phòng Nghiệp vụ 2',it:bcItems('PGD')},{id:'g1953t',v:thv,t:'Tổng hợp toàn tỉnh',it:bcItems('TH')}]}]:[{id:'g1953',v:'',t:'📑 BC 1953',it:bcItems(S.vt)}])
-   .concat([{id:'gkpi',v:thv,t:'🎯 BC đánh giá KPI',it:[['kpi','📊 Tổng quan KPI'],['kpib','📝 Số liệu & xác nhận'],['kpibt','⚖ Phòng ghi nhận khác THBC']].concat(vt0!=='PGD'?[['kpvb','📤 Xuất báo cáo']]:[])}]).concat([{id:'gcdt',v:thv,t:'🏗 BC theo chủ đầu tư',it:[['kpf','📥 Lập từ file TT37'],['kpf85','📥 Lập từ file TT85']]}]),h='';
+   .concat([{id:'gkpi',v:thv,t:'🎯 BC đánh giá KPI',it:[['kpi','📊 Tổng quan KPI'],['kpib','📝 Số liệu & xác nhận'],['kpibt','⚖ Phòng ghi nhận khác THBC']].concat(vt0!=='PGD'?[['kpvb','📤 Xuất báo cáo']]:[])}]).concat([{id:'gcdt',v:thv,t:'🏗 BC theo chủ đầu tư',it:[['kpfn','⚡ BC nhanh hằng ngày'],['kpf','📥 Lập từ file TT37'],['kpf85','📥 Lập từ file TT85']]}]),h='';
   h+='<button data-t="home"'+(M?' data-v="th"':'')+' style="font-weight:600;margin-bottom:6px">🏠 Trang chủ</button>'+(S.info&&S.info.ad?'<button data-t="adm" style="font-weight:600;margin-bottom:6px;color:#7a1622">🛡 Quản trị hệ thống</button>':'');
   var gh=function(g,sb){return '<div class="tg'+(sb?' sub':'')+(S.shut[g.id]!==false?' shut':'')+'"><div class="tgh" data-g="'+g.id+'"><i class="tgc">▾</i>'+g.t+(g.tag?'<em>'+g.tag+'</em>':'')+'</div><div class="tgb">'+(g.sub?g.sub.map(function(s){return gh(s,true)}).join(''):'')+g.it.map(function(x){return '<button data-t="'+x[0]+'"'+(g.v?' data-v="'+g.v+'"':'')+'>'+esc(x[1])+'</button>'+(x[0]==='dm'?'<div class="dmnav" id="dmNav"></div>':'')}).join('')+'</div></div>'};
   G.forEach(function(g){h+=gh(g)});
@@ -962,12 +962,12 @@ function show(t){nbDuyet();S.tab=t;try{sessionStorage.setItem('cv1953t',t)}catch
   if(S.nv2tp&&!isB&&S.xem!==S.pgd){S.xem=S.pgd;S.data=null}
   var isBT=(t==='bt'||t==='tt')&&S.vt==='TH';if(!isBT&&S.xemB&&S.xemB!=='*'){S.xemB='*';S.bt=null;S.ttd=null}
   $('pgdBar').style.display=((isV()||S.nv2tp)&&isB)||isBT?'flex':'none';if(isBT)$('xemSel').value=S.xemB||'*';else if(isV()||S.nv2tp)$('xemSel').value=S.xem;
-  if(t==='adm'&&S.info&&S.info.ad)adDraw();else if(t==='home')drawHome();else if(t==='tq'||t==='qt')drawTq();else if(t==='bt')drawBt();else if(t==='cv')drawCv();else if(t==='dm')drawDm();else if(t==='cdt')drawCdt();else if(t==='cbq')drawCbq();else if(t==='tt37')drawTt37();else if(t==='dmup')drawDmUp();else if(t==='kpf'||t==='kpf85')drawKpf();else if(t==='kpi'||t==='kpib'||t==='kpibt'||t==='kpvb'){S.kp=null;drawKpi(t)}else if(t==='tt')drawTt();else{drawTable(t);bindEx()}
+  if(t==='adm'&&S.info&&S.info.ad)adDraw();else if(t==='home')drawHome();else if(t==='tq'||t==='qt')drawTq();else if(t==='bt')drawBt();else if(t==='cv')drawCv();else if(t==='dm')drawDm();else if(t==='cdt')drawCdt();else if(t==='cbq')drawCbq();else if(t==='tt37')drawTt37();else if(t==='dmup')drawDmUp();else if(t==='kpf'||t==='kpf85')drawKpf();else if(t==='kpfn')drawNhanh();else if(t==='kpi'||t==='kpib'||t==='kpibt'||t==='kpvb'){S.kp=null;drawKpi(t)}else if(t==='tt')drawTt();else{drawTable(t);bindEx()}
   $('sbar').style.display=(canEdit()&&isB)?'flex':'none';updBar();if(typeof dmNav==='function')dmNav()}
 /* ===== Phòng giao dịch tự tải file TT37 và xuất báo cáo theo chủ đầu tư (mẫu BC đánh giá KPI) ===== */
 var KP37={m:'37',ten:'',b64:'',kt:null,dang:0,ct:0,pgd:'*'},KP85={m:'85',ten:'',b64:'',kt:null,dang:0,ct:0,pgd:'*'},KPF=KP37;
 function kpfKiem(){var K0=KPF;KPF.dang=1;KPF.kt=null;drawKpf();
-  run(K0.m==='85'?'kpiTt85Kiem':'kpiTuFileKiem',S.token,K0.ten,K0.b64,S.vt==='PGD'?'':K0.pgd).then(function(r){K0.kt=r;K0.dang=0;if(KPF===K0&&/^kpf/.test(S.tab))drawKpf()}).catch(function(e){K0.dang=0;K0.kt=null;toast(msg(e),8000);if(KPF===K0&&/^kpf/.test(S.tab))drawKpf()})}
+  run(K0.m==='85'?'kpiTt85Kiem':'kpiTuFileKiem',S.token,K0.ten,K0.b64,S.vt==='PGD'?'':K0.pgd).then(function(r){K0.kt=r;K0.dang=0;if(KPF===K0&&/^kpf(85)?$/.test(S.tab))drawKpf()}).catch(function(e){K0.dang=0;K0.kt=null;toast(msg(e),8000);if(KPF===K0&&/^kpf(85)?$/.test(S.tab))drawKpf()})}
 function kpfGn(){var e=$('kpfGn');if(!e)return;
   run('kpiTt85Ganhat',S.token).then(function(r){e=$('kpfGn');if(!e)return;
     if(!r.co){e.innerHTML='<b>📌 Báo cáo gần nhất:</b> <span class="hint">chưa có. Mỗi lần xuất Excel, hệ thống tự lưu lại báo cáo mới nhất để mở lại khi cần.</span>';return}
@@ -999,6 +999,50 @@ function drawKpf(){KPF=S.tab==='kpf85'?KP85:KP37;var m=$('main'),kt=KPF.kt,h='',
   if($('kpfDm'))$('kpfDm').onclick=function(){DM.sub='ht';DM.cbL='';show('dm')};
   $('kpfX').onclick=function(){var b=this;xuat(function(){return run(KPF.m==='85'?'kpiTt85':'kpiTuFile',S.token,KPF.ten,KPF.b64,KPF.ct?1:0,S.vt==='PGD'?'':KPF.pgd).then(function(r){if(KPF.m==='85')setTimeout(kpfGn,300);return r})},b,'xlsx')};
   [].forEach.call(m.querySelectorAll('input[name=kpfM]'),function(r){r.onchange=function(){KPF.ct=r.value==='1'?1:0}});
+}
+/* ===== BC nhanh hằng ngày: TT85 + TT15 (riêng Ban điều phối vốn nước ngoài) ===== */
+var NH={ten:'',b64:'',kt:null,dang:0,ct:0,pgd:'*',t15:null};
+function nhF(v){return Number(v||0).toLocaleString('vi-VN',{maximumFractionDigits:0})}
+function nhDoc(fl,cb){if(fl.size>3.2e6){toast('File quá lớn (tối đa khoảng 3 MB).',6000);return}var fr=new FileReader();fr.onload=function(){var u=new Uint8Array(fr.result),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));cb(btoa(s))};fr.readAsArrayBuffer(fl)}
+function nhKiem(){if(!NH.b64)return;NH.dang=1;NH.kt=null;drawNhanh();
+  run('kpiNhanhKiem',S.token,NH.ten,NH.b64,S.vt==='PGD'?'':NH.pgd).then(function(r){NH.kt=r;NH.dang=0;if(S.tab==='kpfn')drawNhanh()}).catch(function(e){NH.dang=0;NH.kt=null;toast(msg(e),8000);if(S.tab==='kpfn')drawNhanh()})}
+function nh15Hien(){var e=$('nh15N');if(!e)return;var t=NH.t15;
+  e.innerHTML=t&&t.co?'Đang dùng: <b>'+esc(t.file||'')+'</b> · đến ngày <b>'+(t.ngay?t.ngay.split('-').reverse().join('/'):'?')+'</b> · '+t.soDa+' dự án Ban điều phối · giải ngân '+nhF(t.tong[2]+t.tong[3]+t.tong[4]+t.tong[5])+' triệu':'<span style="color:#b45309">Chưa tải file TT15 – Ban điều phối sẽ lấy theo TT85.</span>'}
+function nhGn(){var e=$('nhGn');if(!e)return;
+  run('kpiNhanhGn',S.token).then(function(r){e=$('nhGn');if(!e)return;
+    if(!r.co){e.innerHTML='<b>📌 Báo cáo gần nhất:</b> <span class="hint">chưa có. Mỗi lần xuất Excel, hệ thống lưu lại bản mới nhất để mở lại khi cần.</span>';return}
+    var d=new Date(r.luc),p2=function(n){return ('0'+n).slice(-2)},t=r.tong||[];
+    e.innerHTML='<b>📌 Báo cáo gần nhất đã lưu:</b> '+esc(r.pham||'')+' · số liệu đến ngày <b>'+(r.ngay?r.ngay.split('-').reverse().join('/'):'—')+'</b> · lập lúc '+p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+(r.nguoi?' · '+esc(r.nguoi):'')+(t.length?' · KHV '+nhF(t[0])+' · giải ngân '+nhF(t[3])+' triệu':'')+' <button id="nhGt" class="mini">⬇ Tải lại báo cáo này</button>';
+    $('nhGt').onclick=function(){xuat(function(){return run('kpiNhanhTai',S.token)},this,'xlsx')}}).catch(function(){if($('nhGn'))$('nhGn').innerHTML=''})}
+function drawNhanh(){var m=$('main'),kt=NH.kt,h='';
+  h='<div class="dmwarn" style="background:#f0f9ff;border-color:#bae6fd"><b>⚡ Báo cáo nhanh tình hình giải ngân hằng ngày</b><p class="hint" style="margin:6px 0 0">Theo cách làm của file <b>BC Chủ đầu tư</b>: số liệu lấy theo file <b>TT85</b> (Báo cáo quyết toán), xếp vào chủ đầu tư theo <b>Danh mục dùng chung</b>; riêng <b>Ban điều phối các dự án vốn nước ngoài tỉnh Tuyên Quang</b> lấy theo file <b>TT15</b> (Biểu 01b/TTKHN). Xuất Excel 12 cột: kế hoạch vốn (tổng · kéo dài · năm) và giải ngân tổng cộng / kéo dài / năm (tổng · thanh toán KLHT · tạm ứng). '+(S.vt==='PGD'?'Chỉ lấy số liệu của <b>'+esc(S.pgd||'phòng mình')+'</b>. ':'')+'Chỉ lưu bản báo cáo gần nhất.</p></div>'+
+   '<div class="expb"><input type="file" id="nh15F" accept=".xlsx" style="display:none"><button id="nh15B" style="background:#0f766e;color:#fff">📂 Bước 1 – Chọn file TT15 / 01b (.xlsx)</button><span id="nh15N" class="hint">⏳ Đang kiểm tra file TT15 đã tải...</span></div>'+
+   '<div class="expb"><input type="file" id="nhF" accept=".xlsx" style="display:none"><button class="pri" id="nhB">📂 Bước 2 – Chọn file TT85 (.xlsx)</button><span class="hint">'+(NH.ten?esc(NH.ten):'Chưa chọn file')+'</span> <button id="nhX"'+(kt&&kt.ok&&!NH.dang?'':' disabled')+'>⬇ Xuất Excel báo cáo nhanh</button>'+(NH.b64?' <button id="nhK"'+(NH.dang?' disabled':'')+'>🔄 Kiểm tra lại</button>':'')+'</div>';
+  if(S.vt!=='PGD')h+='<div style="margin-top:10px;font-size:14px"><b>Phòng:</b> <select id="nhP" style="margin-left:6px"><option value="*"'+(NH.pgd==='*'?' selected':'')+'>Toàn tỉnh (tất cả các phòng trong file)</option>'+PGDS.map(function(p){return '<option value="'+esc(p)+'"'+(NH.pgd===p?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></div>';
+  h+='<div style="margin-top:10px;font-size:14px"><b>Mức chi tiết khi xuất:</b> <label style="margin:0 12px"><input type="radio" name="nhM" value="0"'+(NH.ct?'':' checked')+'> Theo chủ đầu tư (gộp đơn vị trực thuộc)</label><label><input type="radio" name="nhM" value="1"'+(NH.ct?' checked':'')+'> Chi tiết đến chủ đầu tư trực thuộc</label></div>';
+  h+='<div id="nhGn" class="dmwarn" style="margin-top:10px;background:#f8fafc;border-color:#e2e8f0"><span class="hint">⏳ Đang kiểm tra báo cáo đã lưu...</span></div>';
+  if(NH.dang)h+='<p class="hint" style="margin-top:10px">⏳ Đang đọc file và kiểm tra thông tin dự án...</p>';
+  if(kt){
+    var tb=function(rs,cs){return '<div style="overflow:auto;max-height:340px;margin-top:8px"><table class="tbl" style="width:100%"><thead><tr><th>Mã DA</th><th>Tên dự án</th><th>'+cs+'</th></tr></thead><tbody>'+rs.map(function(x){return '<tr><td>'+esc(x.ma)+'</td><td>'+esc(x.ten||'')+'</td><td>'+esc(x.loai?x.loai.join('; '):(x.lk!=null?'Giải ngân '+Number(x.lk).toLocaleString('vi-VN',{maximumFractionDigits:1})+' triệu':''))+'</td></tr>'}).join('')+'</tbody></table></div>'};
+    h+='<div class="dmk" style="margin-top:10px"><div><b>'+(kt.ngay?kt.ngay.split('-').reverse().join('/'):'—')+'</b><span>TT85 đến ngày</span></div><div><b>'+(kt.co15?(kt.ngay15?kt.ngay15.split('-').reverse().join('/'):'?'):'—')+'</b><span>TT15 đến ngày</span></div><div><b>'+kt.soDa+'</b><span>Dự án có phát sinh</span></div><div><b style="color:'+(kt.vanDe.length?'#b91c1c':'#15803d')+'">'+kt.vanDe.length+'</b><span>Cần hoàn thiện (bắt buộc)</span></div><div><b>'+kt.chuaCo.length+'</b><span>Chưa có trong danh mục</span></div></div>';
+    if(kt.lechNgay)h+='<div class="dmwarn" style="margin-top:10px"><b>⚠ Hai file khác ngày số liệu:</b> '+esc(kt.lechNgay)+' Nên tải file TT15 cùng ngày với TT85.</div>';
+    if(!kt.co15)h+='<div class="dmwarn" style="margin-top:10px;background:#fffbeb;border-color:#fde68a"><b>Chưa có file TT15:</b> Ban điều phối các dự án vốn nước ngoài đang lấy theo TT85.</div>';
+    if(kt.vanDe.length)h+='<div class="dmwarn" style="margin-top:10px"><b>⚠ Bắt buộc hoàn thiện thông tin '+kt.vanDe.length+' dự án trong <u>Danh mục dự án</u> trước khi xuất báo cáo.</b> <button class="pri mini" id="nhDm">Mở Danh mục dự án</button>'+tb(kt.vanDe,'Thông tin cần hoàn thiện')+'</div>';
+    else h+='<div class="dmwarn" style="background:#f0fdf4;border-color:#bbf7d0;margin-top:10px"><b>✔ Thông tin các dự án có phát sinh đã đủ để xếp vào chủ đầu tư.</b> Có thể xuất báo cáo.</div>';
+    if(kt.chuaCo.length)h+='<div class="dmwarn" style="margin-top:10px;background:#fffbeb;border-color:#fde68a"><b>Dự án chưa có trong Danh mục dự án ('+kt.chuaCo.length+'):</b> chưa được tính vào chủ đầu tư trong báo cáo – bổ sung ở mục Dự án mới từ B501/TT85.'+tb(kt.chuaCo,'Số liệu trong file')+'</div>';
+  }
+  m.innerHTML=h;nhGn();
+  if(NH.t15)nh15Hien();else run('kpiNhanh15Tin',S.token).then(function(r){NH.t15=r;nh15Hien()}).catch(function(){NH.t15={co:false};nh15Hien()});
+  $('nh15B').onclick=function(){$('nh15F').click()};
+  $('nh15F').onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;inp.value='';$('nh15N').textContent='⏳ Đang đọc file TT15...';
+    nhDoc(fl,function(b){run('kpiNhanh15Tai',S.token,fl.name,b).then(function(r){NH.t15=r;nh15Hien();toast('Đã nhận file TT15: '+r.soDa+' dự án Ban điều phối.',5000);if(NH.b64)nhKiem()}).catch(function(e){nh15Hien();toast(msg(e),8000)})})};
+  $('nhB').onclick=function(){$('nhF').click()};
+  $('nhF').onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;inp.value='';nhDoc(fl,function(b){NH.b64=b;NH.ten=fl.name;nhKiem()})};
+  if($('nhK'))$('nhK').onclick=nhKiem;
+  if($('nhP'))$('nhP').onchange=function(){NH.pgd=this.value;if(NH.b64)nhKiem();else drawNhanh()};
+  if($('nhDm'))$('nhDm').onclick=function(){DM.sub='ht';DM.cbL='';show('dm')};
+  $('nhX').onclick=function(){var b=this;xuat(function(){return run('kpiNhanh',S.token,NH.ten,NH.b64,NH.ct?1:0,S.vt==='PGD'?'':NH.pgd).then(function(r){setTimeout(nhGn,300);return r})},b,'xlsx')};
+  [].forEach.call(m.querySelectorAll('input[name=nhM]'),function(r){r.onchange=function(){NH.ct=r.value==='1'?1:0}});
 }
 /* ===== Thanh in PDF / xuất Excel đặt ngay tại từng biểu ===== */
 var NAMEB={b01:'B01',b02:'B02',b03a:'B03(21-25)',b03b:'B03(26-30)'};
