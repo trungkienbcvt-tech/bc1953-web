@@ -376,6 +376,24 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
     }
+    // BC nhanh hằng ngày: TT85 cho các chủ đầu tư, riêng Ban điều phối lấy theo TT15 (file tải riêng)
+    {
+      const D = require('../lib/dmup'), svN = D._docFileNh, goiN = M.api.goi, BDPN = 'Ban điều phối các dự án vốn nước ngoài tỉnh Tuyên Quang';
+      D._docFileNh = (b, can) => (can === 'TT85'
+        ? { loai: 'TT85', ngay: '2026-12-23', ten: { 111: 'A', 333: 'C' }, so: { 111: { 2470: [10e6, 20e6, 1e6, 2e6, 3e6, 4e6] }, 333: { 2461: [5e6, 5e6, 9e6, 9e6, 9e6, 9e6] } } }
+        : { loai: 'TT15', ngay: '2026-12-23', ten: { 333: 'C', 111: 'A' }, so: { 333: [7e6, 8e6, 1e6, 0, 2e6, 0], 111: [99e6, 99e6, 99e6, 99e6, 99e6, 99e6] } });
+      M.api.goi = async (fn) => { if (fn === 'cv_dm_ban_do') return [['111', 'A', mauT, mauT, 'Phòng giao dịch số 20'], ['333', 'C', BDPN, BDPN, 'Phòng Nghiệp vụ 2']]; if (fn === 'cv_dm_cdt_ten') return { ten: [mauT, BDPN], lon: [mauT, BDPN], tt: {} }; return { ok: true }; };
+      process.env.TONGHOP_KHOA = 'k'; M._reset && M._reset();
+      const k0 = await X.kiemNhanhRpc(th, 'a', 'eA==', '*'); assert(k0.ok && !k0.co15, 'chưa có TT15');
+      const t15 = await X.nhanh15Tai(th, 'b.xlsx', 'eA=='); assert(t15.co && t15.soDa === 1 && Math.abs(t15.tong[0] - 7) < 1e-9, 'TT15 chỉ giữ dự án Ban điều phối');
+      const k1 = await X.kiemNhanhRpc(th, 'a', 'eA==', '*'); assert(k1.ok && k1.co15 && k1.soBdp === 1, 'kiểm tra có TT15');
+      const on = await X.xuatNhanh(th, 'a', 'eA==', 0, '*');
+      assert(on.b64.length > 500 && /^BC nhanh giải ngân đến ngày 23\.12\.26/.test(on.name), 'tên file: ' + on.name);
+      // KHV 10+20 (A) + 7+8 (Ban điều phối theo TT15); giải ngân A: 1,2,3,4 + TT15: 1,0,2,0 → [KHV 45,17,28 | GN 13,7,6 | kéo dài 4,2,2 | năm 9,5,4]
+      assert.deepStrictEqual(on.tong.map((x) => Math.round(x * 1e6) / 1e6), [45, 17, 28, 13, 7, 6, 4, 2, 2, 9, 5, 4], 'tổng 12 cột');
+      const gn = await X.nhanhGanNhat(th); assert(gn.co && (await X.nhanhTai(th)).b64 === on.b64, 'lưu bản gần nhất');
+      D._docFileNh = svN; M.api.goi = goiN; M._reset && M._reset();
+    }
     // BC KPI: số TT85 theo dự án (đơn vị đồng → triệu), riêng Ban điều phối vốn nước ngoài lấy theo TT37
     {
       const T37 = require('../lib/tt37'), L2 = require('../lib/logic'), BDPT = 'Ban điều phối các dự án vốn nước ngoài tỉnh Tuyên Quang';
