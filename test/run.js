@@ -397,7 +397,10 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
         { B._CONG.push(...CONG0); const r2 = await B.tao(th, 'h.xlsx', 'eA=='), l5 = await B.lay(th, r2.id), bdp5 = l5.tk.find((x) => x.pgd === 'Phòng giao dịch 20');
           assert(bdp5 && bdp5.goc[1] >= 28038, 'cộng tay 28.038 vào GN kéo dài của Ban điều phối PGD 20'); const lp = await B.lay(p20, r2.id); assert(lp.rows.some((x) => /Ban điều phối/i.test(x.ten) && x.v[1] === 28038 && /28\.038/.test(x.gc)), 'có ghi chú cộng tay');
           const dk = await B.dongKy(th, r2.id); assert(dk.chua >= 1, 'đóng kỳ'); await assert.rejects(() => B.gui(p20, r2.id), /đóng kỳ/); await assert.rejects(() => B.dongKy(th, r2.id), /đã đóng/);
-          assert((await B.lay(p20, r2.id)).meta.dong, 'PGD thấy trạng thái đóng kỳ'); await B.moKy(th, r2.id); await B.gui(p20, r2.id); await B.xoa(th, r2.id); }
+          assert((await B.lay(p20, r2.id)).meta.dong, 'PGD thấy trạng thái đóng kỳ'); await B.moKy(th, r2.id); await B.gui(p20, r2.id);
+          await assert.rejects(() => B.henGio(th, r2.id, Date.now() - 1000), /tương lai/); const t0 = Date.now(), dn = Date.now; await B.henGio(th, r2.id, t0 + 90000); assert((await B.lay(th, r2.id)).meta.hen, 'đã hẹn giờ');
+          Date.now = () => t0 + 120000; try { const lh = await B.lay(p20, r2.id); assert(lh.meta.dong && lh.meta.dong.ts === t0 + 90000 && !lh.meta.hen, 'tới giờ hẹn tự đóng kỳ'); await assert.rejects(() => B.xacNhan(th, r2.id), /Chỉ phòng|đóng kỳ/); } finally { Date.now = dn; }
+          await B.xoa(th, r2.id); }
         await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); assert.strictEqual((await B.ds(th)).ds.length, 0); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
