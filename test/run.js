@@ -380,7 +380,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
         await assert.rejects(() => B.xacNhan(p20, r0.id), /chưa gửi|Chỉ Lãnh đạo/);
         await B.gui(p20, r0.id); await assert.rejects(() => B.luu(p20, r0.id, []), /đã gửi/);
         const lt = await B.lay(th, r0.id); assert(lt.tk.length === 2 && lt.tk[0].tt === 'gui', 'THBC thấy tiến độ');
-        { const bg = await X.bcnBang(p20, r0.id, 'phong'); assert(bg.rows.length > 2 && bg.rows.find((x) => x.k === 'tot').v[0] === 9, 'bảng xem trên web: số của phòng gồm điều chỉnh (5+4)'); const bt = await X.bcnBang(th, r0.id, 'goc', ''); assert(bt.rows.find((x) => x.k === 'tot').v[0] === 19, 'bảng toàn tỉnh số THBC'); }
+        { const bg = await X.bcnBang(p20, r0.id); const tt = bg.rows.find((x) => x.k === 'tot'); assert(tt.goc[0] === 6 && tt.de[0] === 9 && bg.rows.some((x) => x.adj && x.khoa && x.ly), 'bảng nhập: số THBC 2+4, số của phòng 5+4, dòng đã điều chỉnh'); const bt = await X.bcnBang(th, r0.id, ''); assert(bt.rows.find((x) => x.k === 'tot').goc[0] === 19 && bt.ds.length === 2, 'bảng toàn tỉnh số THBC'); }
         const g1 = await X.xuatBcn(th, r0.id, 'sau'); assert(/BC nhanh giải ngân đến ngày 15\.12\.26/.test(g1.name) && g1.b64.length > 500, 'xuất BC nhanh');
         { const svk = D._docFileKh, gk = M.api.goi; D._docFileKh = () => ({ ngay: '2026-12-22', ten: { 999: 'Dự án mới' }, so: { 111: { 2470: [0, 1e6, 0, 2e6] }, 999: { 2470: [0, 3e6, 0, 4e6] } } });
           const r1 = await B.tao(th, 'g.xlsx', 'eA=='), l1 = await B.lay(th, r1.id); assert(l1.chua.length === 1 && l1.chua[0].ma === '999' && l1.tongChua === 7 && l1.tk[0].sau[0] === 1, 'số chưa xác định chủ đầu tư được liệt kê, chưa tính');
