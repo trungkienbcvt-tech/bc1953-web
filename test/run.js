@@ -373,6 +373,15 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       { const rowsT = [['Đơn vị tính: triệu đồng'], [], [], [], [null, null, null, 'Mã dự án đầu tư', 'Nội dung', 'Địa điểm mở']].map((r) => r); rowsT[4] = []; rowsT[4][3] = 'Mã dự án đầu tư'; rowsT[4][2] = 'Địa điểm mở tài khoản';
         const rw = []; rw[2] = '2470'; rw[3] = '1234567'; rw[9] = 1.5; rw[10] = 2.5; rw[15] = 3.5; rw[16] = 4.5; rowsT.push(rw);
         const kh = D._docT85Kh(rowsT); assert(Math.abs(kh.so['1234567']['2470'][0] - 1.5e6) < 1e-3 && Math.abs(kh.so['1234567']['2470'][3] - 4.5e6) < 1e-3, 'file tính bằng triệu đồng: đổi về đồng'); }
+      { const B = require('../lib/bcn'), r0 = await B.tao(th, 'f.xlsx', 'eA=='); assert(r0.soDong === 2 && r0.id, 'tạo BC nhanh');
+        const l20 = await B.lay(p20, r0.id); assert(l20.rows.length === 1 && l20.rows[0].v[0] === 2 && l20.rows[0].v[1] === 4, 'PGD thấy số phòng mình');
+        await assert.rejects(() => B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [5, 4], ly: '' }]), /lý do/);
+        const l2 = await B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [5, 4], ly: 'bổ sung chứng từ' }]); assert(l2.rows[0].dc[0] === 5);
+        await assert.rejects(() => B.xacNhan(p20, r0.id), /chưa gửi|Chỉ Lãnh đạo/);
+        await B.gui(p20, r0.id); await assert.rejects(() => B.luu(p20, r0.id, []), /đã gửi/);
+        const lt = await B.lay(th, r0.id); assert(lt.tk.length === 2 && lt.tk[0].tt === 'gui', 'THBC thấy tiến độ');
+        const g1 = await X.xuatBcn(th, r0.id, 'sau'); assert(/BC nhanh giải ngân đến ngày 15\.12\.26/.test(g1.name) && g1.b64.length > 500, 'xuất BC nhanh');
+        await B.xoa(th, r0.id); await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
     }
