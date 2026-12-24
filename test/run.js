@@ -381,6 +381,11 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
         await B.gui(p20, r0.id); await assert.rejects(() => B.luu(p20, r0.id, []), /đã gửi/);
         const lt = await B.lay(th, r0.id); assert(lt.tk.length === 2 && lt.tk[0].tt === 'gui', 'THBC thấy tiến độ');
         const g1 = await X.xuatBcn(th, r0.id, 'sau'); assert(/BC nhanh giải ngân đến ngày 15\.12\.26/.test(g1.name) && g1.b64.length > 500, 'xuất BC nhanh');
+        { const svk = D._docFileKh, gk = M.api.goi; D._docFileKh = () => ({ ngay: '2026-12-22', ten: { 999: 'Dự án mới' }, so: { 111: { 2470: [0, 1e6, 0, 2e6] }, 999: { 2470: [0, 3e6, 0, 4e6] } } });
+          const r1 = await B.tao(th, 'g.xlsx', 'eA=='), l1 = await B.lay(th, r1.id); assert(l1.chua.length === 1 && l1.chua[0].ma === '999' && l1.tongChua === 7 && l1.tk[0].sau[0] === 1, 'số chưa xác định chủ đầu tư được liệt kê, chưa tính');
+          M.api.goi = async (fn, b2) => { const r = await gk(fn, b2); return fn === 'cv_dm_ban_do' ? r.concat([['999', 'Dự án mới', mauT, mauT, 'Phòng giao dịch số 20']]) : r; }; M._reset && M._reset();
+          const l2 = await B.lay(th, r1.id); assert(l2.chua.length === 0 && l2.tk[0].sau[0] === 4 && l2.tk[0].sau[1] === 6, 'sau khi bổ sung Danh mục báo cáo tự đúng chủ đầu tư');
+          M.api.goi = gk; M._reset && M._reset(); D._docFileKh = svk; await B.xoa(th, r1.id); }
         await B.xoa(th, r0.id); await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
