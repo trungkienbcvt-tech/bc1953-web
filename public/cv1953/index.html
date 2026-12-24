@@ -1058,8 +1058,9 @@ function bcnKp(d,th){var bg=BCN.bg;if(!bg)return '<p class="hint">Đang tải b�
     h+='<tr class="'+cl+(adj?' khac':'')+'"><td class="bt-a">'+esc(x.a==null?'':x.a)+'</td><td style="text-align:left">'+esc(x.b)+(leaf&&x.c&&x.b==='Giao dịch tại'?'<small>'+esc(x.c)+'</small>':'')+(x.gc?'<small style="color:#b45309">✎ '+esc(x.gc)+'</small>':'')+(adj?'<small class="kdc">● '+(ev==='de'?'Số của phòng điều chỉnh':'Đã điều chỉnh')+'</small>':'')+'</td>'+cur.map(function(n,i){return '<td class="v c'+i+(adj&&Math.abs(df[i])>=0.05?' kchg':'')+'">'+bF(n)+'</td>'}).join('')+'</tr>';
     if(adj){h+='<tr class="kxl ro khac"><td></td><td class="kl">Số THBC gốc</td>'+tg.map(function(n){return '<td class="v">'+bF(n)+'</td>'}).join('')+'</tr><tr class="kxl ro khac kdf"><td></td><td class="kl">Chênh lệch so với THBC</td>'+df.map(function(n){return '<td class="v'+(Math.abs(n)>=0.05?' kchg':'')+'">'+kD(n)+'</td>'}).join('')+'</tr><tr class="kxl ro2 khac"><td></td><td class="kl">Lý do</td><td colspan="6" style="text-align:left"><i>'+esc(x.ly||'')+'</i></td></tr>'}});
   h+='</tbody></table></div></div>';
-  if(!th&&!ro){var TM={gui:'Đã gửi, chờ Lãnh đạo phòng xác nhận.',xn:'Phòng đã xác nhận số liệu.'},btn='',mg=st?TM[st.tt]:'';
+  if(!th){var TM={gui:'Đã gửi, chờ Lãnh đạo phòng xác nhận.',xn:'Phòng đã xác nhận số liệu.'},btn='',mg=st?TM[st.tt]:'';
     if(sua&&ev==='de'){mg='Chưa có thay đổi.';btn+='<button class="mini" id="bcnSave" disabled>💾 Lưu tạm</button><button class="kpsave" id="bcnGui">📨 Gửi Lãnh đạo phòng xác nhận</button>'}
+    if(ro&&lap&&!st){mg='Chưa gửi. Số đúng thì gửi xác nhận ngay; cần sửa thì vào Số liệu & xác nhận.';btn+='<button class="mini" id="bcnSua">✏ Điều chỉnh số</button><button class="kpsave" id="bcnGui2">📨 Gửi Lãnh đạo phòng xác nhận</button>'}
     if(tp&&st&&st.tt==='gui')btn+='<button class="mini" id="bcnTra">↩ Trả lại người nhập</button><button class="pri" id="bcnXn">✔ Xác nhận số liệu</button>';
     if(tp&&st&&st.tt==='xn')btn+='<button class="mini" id="bcnMo">Mở lại để sửa</button>';
     btn+='<button class="mini" id="bcnX2">⬇ Excel của phòng</button>';
@@ -1102,6 +1103,8 @@ function bcnBind(){
   [].forEach.call(document.querySelectorAll('input[name=bkv]'),function(r){r.onchange=function(){BCN[S.tab==='bcnb'?'v':'vr']=r.value;bcnDraw()}});
   var go=function(id,fn,okMsg){if($(id))$(id).onclick=function(){var b=this;b.disabled=true;fn().then(function(d){BCN.d=d;BCN.dirty=0;toast(okMsg,4000);bcnLoad()}).catch(function(e){b.disabled=false;toast(msg(e),9000)})}};
   go('bcnSave',function(){var g=bcnGather();if(g.bad)return Promise.reject({message:g.bad});return run('bcnLuu',S.token,BCN.id,g.it)},'Đã lưu tạm.');
+  if($('bcnSua'))$('bcnSua').onclick=function(){show('bcnb')};
+  go('bcnGui2',function(){return run('bcnGui',S.token,BCN.id)},'Đã gửi Lãnh đạo phòng xác nhận.');
   go('bcnGui',function(){var g=bcnGather();if(g.bad)return Promise.reject({message:g.bad});return run('bcnLuu',S.token,BCN.id,g.it).then(function(){return run('bcnGui',S.token,BCN.id)})},'Đã gửi Lãnh đạo phòng xác nhận.');
   go('bcnXn',function(){return run('bcnXn',S.token,BCN.id)},'Đã xác nhận số liệu.');
   go('bcnTra',function(){return run('bcnTraLai',S.token,BCN.id)},'Đã trả lại người nhập.');
