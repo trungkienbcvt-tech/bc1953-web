@@ -374,18 +374,18 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
         const rw = []; rw[2] = '2470'; rw[3] = '1234567'; rw[9] = 1.5; rw[10] = 2.5; rw[15] = 3.5; rw[16] = 4.5; rowsT.push(rw);
         const kh = D._docT85Kh(rowsT); assert(Math.abs(kh.so['1234567']['2470'][0] - 1.5e6) < 1e-3 && Math.abs(kh.so['1234567']['2470'][3] - 4.5e6) < 1e-3, 'file tính bằng triệu đồng: đổi về đồng'); }
       { const B = require('../lib/bcn'), r0 = await B.tao(th, 'f.xlsx', 'eA=='); assert(r0.soDong === 2 && r0.id, 'tạo BC nhanh');
-        const l20 = await B.lay(p20, r0.id); assert(l20.rows.length === 1 && l20.rows[0].v[0] === 2 && l20.rows[0].v[1] === 4, 'PGD thấy số phòng mình');
-        await assert.rejects(() => B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [5, 4], ly: '' }]), /lý do/);
-        const l2 = await B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [5, 4], ly: 'bổ sung chứng từ' }]); assert(l2.rows[0].dc[0] === 5);
+        const l20 = await B.lay(p20, r0.id); assert(l20.rows.length === 1 && l20.rows[0].v.join() === '1,2,3,4', 'PGD thấy số phòng mình');
+        await assert.rejects(() => B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [1, 5, 3, 4], ly: '' }]), /lý do/);
+        const l2 = await B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [1, 5, 3, 4], ly: 'bổ sung chứng từ' }]); assert(l2.rows[0].dc[1] === 5);
         await assert.rejects(() => B.xacNhan(p20, r0.id), /chưa gửi|Chỉ Lãnh đạo/);
         await B.gui(p20, r0.id); await assert.rejects(() => B.luu(p20, r0.id, []), /đã gửi/);
         const lt = await B.lay(th, r0.id); assert(lt.tk.length === 2 && lt.tk[0].tt === 'gui', 'THBC thấy tiến độ');
-        { const bg = await X.bcnBang(p20, r0.id); const tt = bg.rows.find((x) => x.k === 'tot'); assert(tt.goc[0] === 6 && tt.de[0] === 9 && bg.rows.some((x) => x.adj && x.khoa && x.ly), 'bảng nhập: số THBC 2+4, số của phòng 5+4, dòng đã điều chỉnh'); const bt = await X.bcnBang(th, r0.id, ''); assert(bt.rows.find((x) => x.k === 'tot').goc[0] === 19 && bt.ds.length === 2, 'bảng toàn tỉnh số THBC'); }
-        const g1 = await X.xuatBcn(th, r0.id, 'sau'); assert(/BC nhanh giải ngân đến ngày 15\.12\.26/.test(g1.name) && g1.b64.length > 500, 'xuất BC nhanh');
+        { const bg = await X.bcnBang(p20, r0.id); const tt = bg.rows.find((x) => x.k === 'tot'); assert(tt.goc[3] === 6 && tt.de[3] === 9 && bg.rows.some((x) => x.adj && x.khoa && x.ly), 'bảng nhập: số THBC 2+4, số của phòng 5+4, dòng đã điều chỉnh'); const bt = await X.bcnBang(th, r0.id, ''); assert(bt.rows.find((x) => x.k === 'tot').goc[3] === 19 && bt.ds.length === 2, 'bảng toàn tỉnh số THBC'); }
+        const g1 = await X.xuatBcn(th, r0.id, 'sau'); assert(/BC Chủ đầu tư đến ngày 15\.12\.26/.test(g1.name) && g1.b64.length > 500, 'xuất BC nhanh');
         { const svk = D._docFileKh, gk = M.api.goi; D._docFileKh = () => ({ ngay: '2026-12-22', ten: { 999: 'Dự án mới' }, so: { 111: { 2470: [0, 1e6, 0, 2e6] }, 999: { 2470: [0, 3e6, 0, 4e6] } } });
-          const r1 = await B.tao(th, 'g.xlsx', 'eA=='), l1 = await B.lay(th, r1.id); assert(l1.chua.length === 1 && l1.chua[0].ma === '999' && l1.tongChua === 7 && l1.tk[0].sau[0] === 1, 'số chưa xác định chủ đầu tư được liệt kê, chưa tính');
+          const r1 = await B.tao(th, 'g.xlsx', 'eA=='), l1 = await B.lay(th, r1.id); assert(l1.chua.length === 1 && l1.chua[0].ma === '999' && l1.tongChua === 7 && l1.tk[0].sau[1] === 1, 'số chưa xác định chủ đầu tư được liệt kê, chưa tính');
           M.api.goi = async (fn, b2) => { const r = await gk(fn, b2); return fn === 'cv_dm_ban_do' ? r.concat([['999', 'Dự án mới', mauT, mauT, 'Phòng giao dịch số 20']]) : r; }; M._reset && M._reset();
-          const l2 = await B.lay(th, r1.id); assert(l2.chua.length === 0 && l2.tk[0].sau[0] === 4 && l2.tk[0].sau[1] === 6, 'sau khi bổ sung Danh mục báo cáo tự đúng chủ đầu tư');
+          const l2 = await B.lay(th, r1.id); assert(l2.chua.length === 0 && l2.tk[0].sau[1] === 4 && l2.tk[0].sau[3] === 6, 'sau khi bổ sung Danh mục báo cáo tự đúng chủ đầu tư');
           M.api.goi = gk; M._reset && M._reset(); D._docFileKh = svk; await B.xoa(th, r1.id); }
         await B.xoa(th, r0.id); await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
