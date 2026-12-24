@@ -387,7 +387,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
           M.api.goi = async (fn, b2) => { const r = await gk(fn, b2); return fn === 'cv_dm_ban_do' ? r.concat([['999', 'Dự án mới', mauT, mauT, 'Phòng giao dịch số 20']]) : r; }; M._reset && M._reset();
           const l2 = await B.lay(th, r1.id); assert(l2.chua.length === 0 && l2.tk[0].sau[1] === 4 && l2.tk[0].sau[3] === 6, 'sau khi bổ sung Danh mục báo cáo tự đúng chủ đầu tư');
           M.api.goi = gk; M._reset && M._reset(); D._docFileKh = svk; await B.xoa(th, r1.id); }
-        await B.xoa(th, r0.id); await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); }
+        await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); assert.strictEqual((await B.ds(th)).ds.length, 0); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
     }
