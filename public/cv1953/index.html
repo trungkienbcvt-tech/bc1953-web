@@ -1007,8 +1007,13 @@ function bF(x){return Math.round(Number(x||0)).toLocaleString('vi-VN',{maximumFr
 function bNg(n){return n?String(n).split('-').reverse().join('/'):'—'}
 function bTt(t){return t==='xn'?'<span style="color:#15803d;font-weight:600">✔ Đã xác nhận</span>':t==='gui'?'<span style="color:#b45309;font-weight:600">⏳ Chờ lãnh đạo xác nhận</span>':t==='tam'?'<span style="color:#475569">Đang soạn (có điều chỉnh)</span>':'<span style="color:#94a3b8">Chưa gửi</span>'}
 function drawBcn(){var m=$('main');m.innerHTML=pgHead('⚡ BC nhanh theo ngày','Báo cáo giải ngân theo chủ đầu tư lập nhanh từ file TT85. Phòng giao dịch kiểm tra số của phòng mình, điều chỉnh nếu cần (kèm lý do), người nhập gửi và Lãnh đạo phòng xác nhận.')+'<div id="bcnB"></div>';bcnLoad()}
-function bcnLoad(){run('bcnDs',S.token).then(function(r){BCN.ds=r;BCN.id=r.ds.length?r.ds[0].id:'';if(!BCN.id){BCN.d=null;BCN.bg=null;bcnDraw();return}
-  return run('bcnLay',S.token,BCN.id,'').then(function(d){BCN.d=d;if(S.tab!=='bcnb'&&!(S.tab==='bcn')){BCN.bg=null;bcnDraw();return}return run('bcnBang',S.token,BCN.id,r.th?(BCN.p||''):'').then(function(bg){BCN.bg=bg;bcnDraw()})})}).catch(function(e){toast(msg(e),7000);BCN.d=null;BCN.bg=null;if(BCN.ds)bcnDraw()})}
+// Tự làm mới số liệu khi quay lại trang (sau khi phân công/hoàn thiện dự án) hoặc định kỳ, trừ khi người dùng đang nhập dở
+function bcnTuLam(){if(document.hidden||(S.tab!=='bcn'&&S.tab!=='bcnb')||!BCN.ds||BCN.dirty||BCN.dang)return;var m=$('bcnB');if(!m)return;
+  var a=document.activeElement;if(a&&m.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='radio')return;
+  var ed=[].some.call(m.querySelectorAll('input.ki,textarea.kly'),function(i){return i.value!==i.defaultValue});if(ed)return;bcnLoad(1)}
+document.addEventListener('visibilitychange',bcnTuLam);window.addEventListener('focus',bcnTuLam);setInterval(bcnTuLam,20000);
+function bcnLoad(auto){BCN.dang=1;var y0=window.scrollY,mm=$('main'),y1=mm?mm.scrollTop:0;run('bcnDs',S.token).then(function(r){BCN.ds=r;BCN.id=r.ds.length?r.ds[0].id:'';if(!BCN.id){BCN.d=null;BCN.bg=null;bcnDraw();return}
+  return run('bcnLay',S.token,BCN.id,'').then(function(d){BCN.d=d;if(S.tab!=='bcnb'&&!(S.tab==='bcn')){BCN.bg=null;bcnDraw();return}return run('bcnBang',S.token,BCN.id,r.th?(BCN.p||''):'').then(function(bg){BCN.bg=bg;bcnDraw()})})}).catch(function(e){if(auto)return;toast(msg(e),7000);BCN.d=null;BCN.bg=null;if(BCN.ds)bcnDraw()}).then(function(){BCN.dang=0;if(auto){window.scrollTo(0,y0);if(mm)mm.scrollTop=y1}})}
 function bcnTong(tk){var o={n:tk.length,xn:0,gui:0,g:[0,0],s:[0,0]};tk.forEach(function(x){if(x.tt==='xn')o.xn++;else if(x.tt==='gui')o.gui++;o.g[0]+=x.goc[1];o.g[1]+=x.goc[3];o.s[0]+=x.sau[1];o.s[1]+=x.sau[3]});return o}
 function bcnCard(v,t,c){return '<div'+(c?' style="'+c+'"':'')+'><b>'+v+'</b><span>'+t+'</span></div>'}
 function bcnDraw(){var box=$('bcnB');if(!box||!/^bcn/.test(S.tab))return;var r=BCN.ds,th=r&&r.th,d=BCN.d,h='',t=S.tab;
@@ -1074,7 +1079,7 @@ function bcnChua(d,th){var c=d.chua||[];if(!c.length)return '<div class="dmwarn"
   if(ht.length)h+='<div class="dmwarn" style="margin-top:10px;background:#fffbeb;border-color:#fde68a"><b>🛠 '+ht.length+' dự án đã tính vào báo cáo nhưng Danh mục còn cần hoàn thiện</b>'+tb(ht)+'</div>';
   return h}
 function bcnBind(){
-  if($('bcnLm'))$('bcnLm').onclick=bcnLoad;if($('bcnUp'))$('bcnUp').onclick=function(){show('dmup')};if($('bcnHt'))$('bcnHt').onclick=function(){DM.sub='ht';DM.cbL='';DM.cbG='ht';show('dm')};
+  if($('bcnLm'))$('bcnLm').onclick=function(){bcnLoad()};if($('bcnUp'))$('bcnUp').onclick=function(){show('dmup')};if($('bcnHt'))$('bcnHt').onclick=function(){DM.sub='ht';DM.cbL='';DM.cbG='ht';show('dm')};
   document.querySelectorAll('[data-bgo]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-bgo'),ma=b.getAttribute('data-ma');if(g==='up'){show('dmup');return}DM.sub='ht';DM.cbL='';DM.cbG=g;DM.cbQ=ma;DM.cbC='';DM.cbB='';DM.cbP=0;show('dm')}});
   if($('bcnSel'))$('bcnSel').onchange=function(){BCN.id=this.value;BCN.p='';BCN.pl=null;bcnLoad()};
   if($('bcnP'))$('bcnP').onchange=function(){BCN.p=this.value;bcnLoad()};
