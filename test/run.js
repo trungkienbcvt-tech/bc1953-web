@@ -373,7 +373,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       { const rowsT = [['Đơn vị tính: triệu đồng'], [], [], [], [null, null, null, 'Mã dự án đầu tư', 'Nội dung', 'Địa điểm mở']].map((r) => r); rowsT[4] = []; rowsT[4][3] = 'Mã dự án đầu tư'; rowsT[4][2] = 'Địa điểm mở tài khoản';
         const rw = []; rw[2] = '2470'; rw[3] = '1234567'; rw[9] = 1.5; rw[10] = 2.5; rw[15] = 3.5; rw[16] = 4.5; rowsT.push(rw);
         const kh = D._docT85Kh(rowsT); assert(Math.abs(kh.so['1234567']['2470'][0] - 1.5e6) < 1e-3 && Math.abs(kh.so['1234567']['2470'][3] - 4.5e6) < 1e-3, 'file tính bằng triệu đồng: đổi về đồng'); }
-      { const B = require('../lib/bcn'), r0 = await B.tao(th, 'f.xlsx', 'eA=='); assert(r0.soDong === 2 && r0.id, 'tạo BC nhanh');
+      { const B = require('../lib/bcn'), CONG0 = B._CONG.splice(0); const r0 = await B.tao(th, 'f.xlsx', 'eA=='); assert(r0.soDong === 2 && r0.id, 'tạo BC nhanh');
         const l20 = await B.lay(p20, r0.id); assert(l20.rows.length === 1 && l20.rows[0].v.join() === '1,2,3,4', 'PGD thấy số phòng mình');
         await assert.rejects(() => B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [1, 5, 3, 4], ly: '' }]), /lý do/);
         const l2 = await B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [1, 5, 3, 4], ly: 'bổ sung chứng từ' }]); assert(l2.rows[0].dc[1] === 5);
@@ -394,6 +394,8 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
             const l3 = await B.lay(th, r1.id); assert(l3.tk[0].sau[1] === 31 && l3.tk[0].sau[3] === 72 && l3.tk[0].sau[0] === 60 && l3.meta.t37, 'Ban điều phối lấy theo TT37 (thay số TT85 của dự án đó)');
             T37b._docFile = sv37; M.api.goi = gk2; M._reset && M._reset(); }
           M.api.goi = gk; M._reset && M._reset(); D._docFileKh = svk; await B.xoa(th, r1.id); }
+        { B._CONG.push(...CONG0); const r2 = await B.tao(th, 'h.xlsx', 'eA=='), l5 = await B.lay(th, r2.id), bdp5 = l5.tk.find((x) => x.pgd === 'Phòng giao dịch 20');
+          assert(bdp5 && bdp5.goc[1] >= 28038, 'cộng tay 28.038 vào GN kéo dài của Ban điều phối PGD 20'); const lp = await B.lay(p20, r2.id); assert(lp.rows.some((x) => /Ban điều phối/i.test(x.ten) && x.v[1] === 28038 && /28\.038/.test(x.gc)), 'có ghi chú cộng tay'); await B.xoa(th, r2.id); }
         await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); assert.strictEqual((await B.ds(th)).ds.length, 0); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
