@@ -386,6 +386,12 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
           const r1 = await B.tao(th, 'g.xlsx', 'eA=='), l1 = await B.lay(th, r1.id); assert(l1.chua.length === 1 && l1.chua[0].ma === '999' && l1.tongChua === 7 && l1.tk[0].sau[1] === 1, 'số chưa xác định chủ đầu tư được liệt kê, chưa tính');
           M.api.goi = async (fn, b2) => { const r = await gk(fn, b2); return fn === 'cv_dm_ban_do' ? r.concat([['999', 'Dự án mới', mauT, mauT, 'Phòng giao dịch số 20']]) : r; }; M._reset && M._reset();
           const l2 = await B.lay(th, r1.id); assert(l2.chua.length === 0 && l2.tk[0].sau[1] === 4 && l2.tk[0].sau[3] === 6, 'sau khi bổ sung Danh mục báo cáo tự đúng chủ đầu tư');
+          { const T37b = require('../lib/tt37'), sv37 = T37b._docFile, gk2 = M.api.goi, BDPx = 'Ban Điều phối các dự án vốn nước ngoài tỉnh Tuyên Quang';
+            M.api.goi = async (fn, b2) => { const r = await gk2(fn, b2); return fn === 'cv_dm_ban_do' ? r.map((x) => (x[0] === '999' ? ['999', 'Dự án mới', BDPx, BDPx, 'Phòng giao dịch số 20'] : x)) : r; }; M._reset && M._reset();
+            T37b._docFile = () => ({ ngay: '2026-12-22', khoi: [{ ma: '2470', pgd: 'Phòng giao dịch 20', da: { 999: { ma: '999', ten: 'Dự án mới', v: [9, 10, 20, 30, 40], kh: [100, 60] } } }] });
+            const t37r = await B.themT37(th, 't37.xlsx', 'eA=='); assert(t37r.soBdp === 1, 'TT37: nhận số Ban điều phối');
+            const l3 = await B.lay(th, r1.id); assert(l3.tk[0].sau[1] === 31 && l3.tk[0].sau[3] === 72 && l3.tk[0].sau[0] === 60 && l3.meta.t37, 'Ban điều phối lấy theo TT37 (thay số TT85 của dự án đó)');
+            T37b._docFile = sv37; M.api.goi = gk2; M._reset && M._reset(); }
           M.api.goi = gk; M._reset && M._reset(); D._docFileKh = svk; await B.xoa(th, r1.id); }
         await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); assert.strictEqual((await B.ds(th)).ds.length, 0); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
