@@ -400,7 +400,8 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
           assert((await B.lay(p20, r2.id)).meta.dong, 'PGD thấy trạng thái đóng kỳ'); await B.moKy(th, r2.id); await B.gui(p20, r2.id);
           await assert.rejects(() => B.henGio(th, r2.id, Date.now() - 1000), /tương lai/); const t0 = Date.now(), dn = Date.now; await B.henGio(th, r2.id, t0 + 90000); assert((await B.lay(th, r2.id)).meta.hen, 'đã hẹn giờ');
           Date.now = () => t0 + 120000; try { const lh = await B.lay(p20, r2.id); assert(lh.meta.dong && lh.meta.dong.ts === t0 + 90000 && !lh.meta.hen, 'tới giờ hẹn tự đóng kỳ'); await assert.rejects(() => B.xacNhan(th, r2.id), /Chỉ phòng|đóng kỳ/); } finally { Date.now = dn; }
-          await B.xoa(th, r2.id); }
+          const r2b = await B.tao(th, 'k.xlsx', 'eA=='); const ss = await B.soSanh(th), sp = await B.soSanh(p20);
+          assert(ss.kys.length >= 1 && ss.a && ss.b.hienTai && ss.tong && ss.tong.a[1] === ss.tong.b[1] && sp.tong, 'so sánh kỳ: lưu kỳ cũ khi tải TT85 mới'); await B.xoa(th, r2b.id); }
         await assert.rejects(() => B.lay(th, r0.id), /Không có báo cáo/); assert.strictEqual((await B.ds(th)).ds.length, 0); }
       const o85p = await X.xuatTt85(p20, 'a', 'eA=='); assert(o85p.soDong === 1 && /\(PGD 20\)/.test(o85p.name), 'PGD chỉ phòng mình');
       D._docFileKh = sv85; M.api.goi = goi85; M._reset && M._reset();
