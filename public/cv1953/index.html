@@ -643,7 +643,7 @@ function isV(){return S.vt!=='PGD'}
 
 /* hộp thoại xác nhận / nhập lý do */
 function hoi(html,okText,withText){return new Promise(function(res){
-  var b=$('mbox');b.innerHTML=html+(withText?'<textarea id="mTxt" placeholder="Nhập lý do..."></textarea>':'')+'<div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end"><button id="mNo">Hủy</button><button class="pri" id="mOk">'+okText+'</button></div>';
+  var b=$('mbox');b.innerHTML=html+(withText?'<textarea id="mTxt" placeholder="Nhập lý do..."></textarea>':'')+'<div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end"><button id="mNo">Hủy</button><button class="pri" id="mOk">'+(okText||'Đồng ý')+'</button></div>';
   $('modal').style.display='flex';var t=$('mTxt');if(t)t.focus();
   $('mNo').onclick=function(){$('modal').style.display='none';res(null)};
   $('mOk').onclick=function(){var v=t?t.value.trim():true;if(t&&!v){t.style.borderColor='#dc2626';return}$('modal').style.display='none';res(v)}})}
@@ -1112,7 +1112,7 @@ function bcnBind(){
   if($('bcnFc'))$('bcnFc').onchange=function(){BCN.fc=this.value;bcnDraw()};
   if($('bcnSel'))$('bcnSel').onchange=function(){BCN.id=this.value;BCN.p='';BCN.pl=null;bcnLoad()};
   if($('bcnP'))$('bcnP').onchange=function(){BCN.p=this.value;bcnLoad()};
-  if($('bcnN')){$('bcnN').onclick=function(){if(BCN.d)hoi('<b>Thay báo cáo hiện tại bằng file TT85 mới?</b><br><small>Số điều chỉnh và xác nhận của các phòng ở báo cáo hiện tại sẽ mất.</small>').then(function(ok){if(ok)$('bcnF').click()});else $('bcnF').click()};$('bcnF').onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;if(fl.size>3.2e6){toast('File quá lớn (tối đa khoảng 3 MB).',6000);inp.value='';return}
+  if($('bcnN')){$('bcnN').onclick=function(){if(BCN.d)hoi('<b>Thay báo cáo hiện tại bằng file TT85 mới?</b><br><small>Báo cáo hiện tại bị thay thế: <b>số cuối cùng theo từng chủ đầu tư được lưu thành một kỳ</b> để xem ở mục So sánh các kỳ. Lý do điều chỉnh, trạng thái xác nhận của các phòng và file TT37 đã tải sẽ không còn (cần tải lại TT37).</small>','Thay bằng TT85 mới').then(function(ok){if(ok)$('bcnF').click()});else $('bcnF').click()};$('bcnF').onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;if(fl.size>3.2e6){toast('File quá lớn (tối đa khoảng 3 MB).',6000);inp.value='';return}
     var fr=new FileReader();fr.onload=function(){var u=new Uint8Array(fr.result),s2='';for(var i=0;i<u.length;i+=8192)s2+=String.fromCharCode.apply(null,u.subarray(i,i+8192));inp.value='';
       run('bcnTao',S.token,fl.name,btoa(s2)).then(function(r){BCN.id=r.id;toast('Đã tạo báo cáo đến ngày '+bNg(r.ngay)+' ('+r.soDong+' dòng).'+(r.chuaCo?' Còn '+r.chuaCo+' dự án đã giải ngân chưa có trong Danh mục (chưa tính).':'')+(r.vanDe?' '+r.vanDe+' dự án thiếu thông tin trong Danh mục.':''),12000);bcnLoad()}).catch(function(e){toast(msg(e),9000)})};fr.readAsArrayBuffer(fl)}}
   if($('bcnN3')){$('bcnN3').onclick=function(){$('bcnF3').click()};$('bcnF3').onchange=function(){var fl=this.files[0],inp=this;if(!fl)return;if(fl.size>3.2e6){toast('File quá lớn (tối đa khoảng 3 MB).',6000);inp.value='';return}
