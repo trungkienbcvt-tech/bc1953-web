@@ -377,9 +377,9 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
         const l20 = await B.lay(p20, r0.id); assert(l20.rows.length === 1 && l20.rows[0].v.join() === '1,2,3,4', 'PGD thấy số phòng mình');
         await assert.rejects(() => B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [1, 5, 3, 4], ly: '' }]), /lý do/);
         const l2 = await B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [1, 5, 3, 4], ly: 'bổ sung chứng từ' }]); assert(l2.rows[0].dc[1] === 5);
-        await assert.rejects(() => B.xacNhan(p20, r0.id), /chưa gửi|Chỉ Lãnh đạo/);
-        await B.gui(p20, r0.id); await assert.rejects(() => B.luu(p20, r0.id, []), /đã gửi/);
-        const lt = await B.lay(th, r0.id); assert(lt.tk.length === 2 && lt.tk[0].tt === 'gui', 'THBC thấy tiến độ');
+        await assert.rejects(() => B.xacNhan(p20, r0.id), /chưa gửi|Chỉ Lãnh đạo|đã xác nhận/);
+        assert((await B.lay(p20, r0.id)).st.tt === 'xn', 'người lập lưu là xác nhận luôn'); await B.gui(p20, r0.id); await B.luu(p20, r0.id, [{ khoa: l20.rows[0].khoa, v: [1, 5, 3, 4], ly: 'bổ sung chứng từ' }]); assert((await B.lay(p20, r0.id)).st.tuLap, 'người lập sửa lại được');
+        const lt = await B.lay(th, r0.id); assert(lt.tk.length === 2 && lt.tk[0].tt === 'xn', 'THBC thấy tiến độ');
         { const bg = await X.bcnBang(p20, r0.id); const tt = bg.rows.find((x) => x.k === 'tot'); assert(tt.goc[3] === 6 && tt.de[3] === 9 && bg.rows.some((x) => x.adj && x.khoa && x.ly), 'bảng nhập: số THBC 2+4, số của phòng 5+4, dòng đã điều chỉnh'); const bt = await X.bcnBang(th, r0.id, ''); assert(bt.rows.find((x) => x.k === 'tot').goc[3] === 19 && bt.ds.length === 2, 'bảng toàn tỉnh số THBC'); }
         const g1 = await X.xuatBcn(th, r0.id, 'sau'); assert(/BC Chủ đầu tư đến ngày 15\.12\.26/.test(g1.name) && g1.b64.length > 500, 'xuất BC nhanh');
         { const rx = require('../lib/xlsxread').docXlsx(Buffer.from(g1.b64, 'base64'), /./), mx = Math.max(...rx.map((r) => (r || []).length)); assert(mx <= 6 && rx.some((r) => (r || []).some((c) => /KBNN nơi giao dịch/.test(String(c)))) && rx.some((r) => (r || []).some((c) => /^Phòng giao dịch số 20$/.test(String(c)))) && !rx.some((r) => (r || []).some((c) => /Kế hoạch vốn kéo dài/.test(String(c)))), 'xuất BC nhanh chỉ còn 3 cột giải ngân'); }
