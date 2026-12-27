@@ -1068,6 +1068,13 @@ function bcnKp(d,th){var bg=BCN.bg;if(!bg)return '<p class="hint">Đang tải b�
   var ev=BCN[vk];if(!ev||!ops.some(function(o){return o[0]===ev}))ev=sua?'de':(hasAdj?(th||(st&&st.tt==='xn')?'sau':'de'):'goc');if(!ops.some(function(o){return o[0]===ev}))ev=ops[ops.length-1][0];BCN[vk]=ev;
   var ed=sua&&ev==='de',h='';
   if(th)h+='<div class="card" style="margin-bottom:12px"><label style="display:inline">Lọc theo phòng: </label><select id="bcnP" style="width:auto"><option value="">Toàn tỉnh</option>'+(bg.ds||[]).map(function(p){return '<option'+(BCN.p===p?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select> <span class="hint" style="margin:0 0 0 8px">Chỉ xem; số điều chỉnh do phòng giao dịch nhập.</span></div>';
+  if(th&&BCN.p==='Phòng Nghiệp vụ 2'&&d.tk){var n2=d.tk.filter(function(x){return x.pgd===BCN.p})[0],dg2=!!(d.meta&&d.meta.dong),tp2=!!(S.info&&(S.info.cv==='TTH'||S.info.ad)),tt2=n2?n2.tt:'',b2='';
+    if(n2){var tx2=tt2==='xn'?'<b style="color:#15803d">✔ Đã xác nhận</b> bởi '+esc(n2.nguoi||'')+' lúc '+new Date(n2.ts).toLocaleString('vi-VN'):tt2==='gui'?'<b style="color:#b45309">⏳ Đã gửi, chờ Trưởng phòng ký xác nhận</b> (người gửi: '+esc(n2.nguoi||'')+')':'<b>Chưa gửi xác nhận</b>';
+      if(dg2)tx2+=' · 🔒 đã đóng kỳ';
+      else if(!tt2||tt2==='tam')b2='<button class="kpsave" id="bcnN2g">📨 Gửi Trưởng phòng xác nhận</button>';
+      else if(tt2==='gui')b2=tp2?'<button class="kpsave" id="bcnN2x">✔ Trưởng phòng xác nhận số liệu Phòng Nghiệp vụ 2</button><button class="mini" id="bcnN2t">↩ Trả lại</button>':'<span class="hint">Trưởng phòng đăng nhập để xác nhận.</span>';
+      else if(tt2==='xn'&&tp2)b2='<button class="mini" id="bcnN2m">Mở lại để sửa</button>';
+      h+='<div class="dmwarn" style="margin-bottom:12px;background:#f0f9ff;border-color:#7dd3fc"><b>Xác nhận số liệu Phòng Nghiệp vụ 2</b> – '+tx2+'<div class="expb" style="margin-top:8px">'+b2+'</div></div>'}}
   var hint={goc:'Số lấy từ file TT85 do THBC lập, giữ nguyên để đối chiếu.'+(sua?' Nếu cần ghi nhận khác, chọn <b>Số của phòng điều chỉnh</b>.':''),de:sua?'Nhập số thực tế vào các ô xanh (kế hoạch vốn và giải ngân); nếu khác THBC thì <b>bắt buộc nêu lý do</b> ở dòng bên dưới. Bấm <b>Lưu tạm</b> để giữ lại, <b>Gửi Lãnh đạo phòng xác nhận</b> khi xong.':'Dòng phòng ghi nhận khác THBC kèm số và lý do.',sau:'Kết quả cuối: phòng đã xác nhận thì lấy số điều chỉnh, các dòng còn lại theo THBC.'};
   h+='<div class="kpv"><b>Xem:</b> '+ops.map(function(o){return '<label><input type="radio" name="bkv" value="'+o[0]+'"'+(ev===o[0]?' checked':'')+'> '+o[1]+'</label>'}).join('')+'<span class="hint" style="margin:0 0 0 auto">Triệu đồng</span><div class="kph">'+hint[ev]+'</div></div>';
   var L6=['Tổng số','Kế hoạch vốn kéo dài','Kế hoạch vốn năm '+nam,'Tổng số','Giải ngân KHV kéo dài','Giải ngân KHV năm '+nam],kD=function(n){return Math.abs(n)<0.05?'–':(n<0?'−':'+')+bF(Math.abs(n))},IX=[null,0,2,null,1,3];
@@ -1133,6 +1140,11 @@ function bcnBind(){
   if($('bcnSua'))$('bcnSua').onclick=function(){show('bcnb')};
   go('bcnGui2',function(){return run('bcnGui',S.token,BCN.id)},'Đã gửi Lãnh đạo phòng xác nhận.');
   go('bcnGui',function(){var g=bcnGather();if(g.bad)return Promise.reject({message:g.bad});return run('bcnLuu',S.token,BCN.id,g.it).then(function(){return run('bcnGui',S.token,BCN.id)})},'Đã gửi Lãnh đạo phòng xác nhận.');
+  var NV2='Phòng Nghiệp vụ 2';
+  go('bcnN2g',function(){return run('bcnGui',S.token,BCN.id,NV2)},'Đã gửi Trưởng phòng xác nhận.');
+  go('bcnN2x',function(){return run('bcnXn',S.token,BCN.id,NV2)},'Trưởng phòng đã xác nhận số liệu Phòng Nghiệp vụ 2.');
+  go('bcnN2t',function(){return run('bcnTraLai',S.token,BCN.id,NV2)},'Đã trả lại.');
+  go('bcnN2m',function(){return run('bcnMoLai',S.token,BCN.id,NV2)},'Đã mở lại.');
   go('bcnXn',function(){return run('bcnXn',S.token,BCN.id)},'Đã xác nhận số liệu.');
   go('bcnTra',function(){return run('bcnTraLai',S.token,BCN.id)},'Đã trả lại người nhập.');
   go('bcnMo',function(){return run('bcnMoLai',S.token,BCN.id)},'Đã mở lại để sửa.');
