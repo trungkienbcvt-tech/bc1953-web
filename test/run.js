@@ -361,7 +361,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       D._docFileKh = () => ({ ngay: '2026-12-15', ten: { 111: 'A', 222: 'B' }, so: { 111: { 2470: [1e6, 2e6, 3e6, 4e6] }, 222: { 2471: [10e6, 5e6, 20e6, 8e6] } } });
       M.api.goi = async (fn) => { if (fn === 'cv_dm_ban_do') return [['111', 'A', mauT, mauT, 'Phòng giao dịch số 20'], ['222', 'B', mauT, mauT, 'Phòng giao dịch số 21']]; if (fn === 'cv_dm_cdt_ten') return { ten: [mauT], lon: [mauT], tt: {} }; return { ok: true }; };
       process.env.TONGHOP_KHOA = 'k'; M._reset && M._reset();
-      const k85 = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(k85.ok && k85.soDa === 2, 'kiểm tra TT85');
+      const k85 = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(k85.ok && k85.soDa === 2, 'kiểm tra TT85'); assert(k85.vanDe.every((x) => x.pgd) && k85.luuY.every((x) => x.pgd), 'kiểm tra: mỗi dự án có phòng');
       const o85 = await X.xuatTt85(th, 'a', 'eA==', 0, '*');
       assert(o85.b64.length > 500 && o85.soDong === 2 && o85.name === 'BC Chủ đầu tư đến ngày 15.12.26.xlsx', 'xuất TT85 toàn tỉnh: ' + o85.name);
       assert(Math.abs(o85.tong[1] - 11) < 1e-9 && Math.abs(o85.tong[2] - 23) < 1e-9 && Math.abs(o85.tong[4] - 7) < 1e-9 && Math.abs(o85.tong[7] - 12) < 1e-9 && Math.abs(o85.tong[0] - 34) < 1e-9 && Math.abs(o85.tong[3] - 19) < 1e-9, 'tổng các cột: ' + o85.tong.join(','));
@@ -374,7 +374,7 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
       { const sv2 = D._docFileKh; D._docFileKh = () => ({ ngay: '2026-12-22', ten: {}, so: { 111: { 2470: [1e6, 0, 0, 0] }, 999: { 2470: [5e6, 0, 7e6, 0] } } });   // dự án chưa có trong danh mục nhưng giải ngân = 0: không chặn
         const kz = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(kz.ok && kz.chuaCo.length === 0, 'chưa có trong danh mục nhưng lũy kế = 0: không chặn');
         D._docFileKh = () => ({ ngay: '2026-12-22', ten: {}, so: { 999: { 2470: [5e6, 2e6, 0, 0] } } });
-        const kc = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(kc.chuaCo.length === 1 && kc.chuaCo[0].ma === '999', 'đã phát sinh giải ngân thì báo'); D._docFileKh = sv2; }
+        const kc = await X.kiemTt85Rpc(th, 'a', 'eA==', '*'); assert(kc.chuaCo.length === 1 && kc.chuaCo[0].ma === '999', 'đã phát sinh giải ngân thì báo'); assert(kc.chuaCo[0].pgd && Math.abs(kc.chuaCo[0].kd - 2) < 1e-9 && kc.chuaCo[0].n === 0, 'dự án chưa có trong danh mục: phòng và giải ngân kéo dài / năm'); D._docFileKh = sv2; }
       { const rowsT = [['Đơn vị tính: triệu đồng'], [], [], [], [null, null, null, 'Mã dự án đầu tư', 'Nội dung', 'Địa điểm mở']].map((r) => r); rowsT[4] = []; rowsT[4][3] = 'Mã dự án đầu tư'; rowsT[4][2] = 'Địa điểm mở tài khoản';
         const rw = []; rw[2] = '2470'; rw[3] = '1234567'; rw[9] = 1.5; rw[10] = 2.5; rw[15] = 3.5; rw[16] = 4.5; rw[11] = 0.7; rw[12] = 1.8; rw[17] = 2; rw[18] = 2.5; rowsT.push(rw);
         const kh = D._docT85Kh(rowsT); assert(Math.abs(kh.so['1234567']['2470'][0] - 1.5e6) < 1e-3 && Math.abs(kh.so['1234567']['2470'][3] - 4.5e6) < 1e-3, 'file tính bằng triệu đồng: đổi về đồng'); const c4 = kh.ct['1234567']['2470']; assert([0.7e6, 1.8e6, 2e6, 2.5e6].every((y, i) => Math.abs(c4[i] - y) < 1e-3), 'đọc chi tiết thanh toán KLHT / tạm ứng: ' + c4.join(',')); }
