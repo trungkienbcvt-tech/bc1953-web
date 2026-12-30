@@ -238,6 +238,9 @@ const db = require('../lib/db')(); const { seed } = require('../lib/seed'); cons
           const mk = (tenCu) => XL.write({ rows: [['Mã dự án đầu tư', '', 'Nội dung', 'Địa điểm mở TK'], [moiMa, '', 'Dự án thử mới', '2431', '', '', 5], [cuMa, '', tenCu, '2431', '', '', 5]].map((r) => r.map((v) => ({ v, s: 3 }))) }).toString('base64');
           const t1 = await UP.tai(th, 'tt85.xlsx', mk('Tên thử một')); assert(t1.moi >= 1 && t1.moiDs.some((x) => x.ma === moiMa), 'nhận ra dự án mới'); assert.strictEqual(typeof t1.daChon, 'number');
           const t2 = await UP.tai(th, 'tt85.xlsx', mk('Tên thử một')); assert.strictEqual(t2.moi, 0, 'tải lại cùng file không báo lại dự án đã báo');
+          { const T37b = require('../lib/tt37'), sv37 = T37b._docFile; T37b._docFile = () => ({ ngay: '2026-12-30', khoi: [{ pgd: 'Phòng giao dịch 20', tong: [5, 0, 0, 0, 0], da: { 9999992: { ma: '9999992', ten: 'Dự án chỉ có ở TT37', v: [5, 5, 0, 0, 0] }, 9999993: { ma: '9999993', ten: 'Không phát sinh', v: [0, 0, 0, 0, 0] } } }] });
+            try { const t37 = await UP.tai(th, 'tt37.xlsx', 'AAAA'); assert(/TT37/.test(t37.loai) && t37.moiDs.some((x) => x.ma === '9999992' && x.nguon === 'Chỉ có ở TT37') && !t37.moiDs.some((x) => x.ma === '9999993'), 'TT37: nhận ra dự án mới có phát sinh');
+              const dl = await UP.ds(th); assert(dl.rows.some((x) => x.ma === '9999992' && x.kbnn === 'Phòng giao dịch số 20'), 'TT37: phòng giao dịch theo danh mục'); } finally { T37b._docFile = sv37; } }
         }
         const kq = await UP.quyet(th, [chiB], true); assert.strictEqual(kq.them, 1); const ct = got.filter((g) => g[0] === 'cv_dm_them_moi').pop(); assert.strictEqual(ct[1].p_rows[0].m, chiB);
         M.api.goi = sv3;
