@@ -93,7 +93,7 @@ const B5S = { file: {} };   // file tải lên ở trang Đối chiếu (độc 
 const f3 = n => (n === null || n === undefined) ? '' : (Math.abs(n) < 0.0005 ? '-' : n.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 3 }));
 const tinhB5 = () => { };   // giữ tên gọi cũ (mục Dự án trọng điểm, Chuyển đổi số gọi sau khi nạp B5-01)
 // Trạng thái lọc từng trang đối chiếu
-const DCS = { b5: { ct: '*', loc: 'lech', tim: '', phong: '*' }, b585: { ct: '*', loc: 'lech', tim: '', phong: '*' }, tt3785: { ct: '*', loc: 'lech', tim: '', phong: '*' }, dtkb: { ct: '*', loc: 'lech', tim: '', phong: '*' } };
+const DCS = { b5: { ct: '*', loc: 'lech', tim: '', phong: '*' }, b585: { ct: '*', loc: 'lech', tim: '', phong: '*' }, tt3785: { ct: '*', loc: 'lech', tim: '', phong: '*' }, dtkb: { ct: '*', loc: 'lech', tim: '', phong: '*' }, tk: { ct: '*', loc: 'lech', tim: '', phong: '*', cot: {} } };
 // Tên chỉ tiêu = tên cột của biểu THBC
 const COT_THBC_TEN = {
   TT37: { KD: ['F', 'Kế hoạch vốn kéo dài năm trước chuyển sang'], NAM: ['H', 'Kế hoạch vốn giao trong năm'], GN: ['I', 'Lũy kế vốn thanh toán từ đầu năm – Tổng số'] },
@@ -107,7 +107,7 @@ const B5_TEN = { TT15: 'File THBC riêng (2461_TT15 hoặc TT37 – mẫu 01b/TT
 const oNguon = (ten, x, phu = '') => `<span class="dc-chip ${x ? 'ok' : 'no'}" title="${x ? esc(`${x.ten_file || ''}${x.ky ? ` · kỳ ${x.ky.tu} – ${x.ky.den}` : ''}${x.luu ? ' · số liệu đã nạp ở mục Dữ liệu đầu vào' : ''}`) : ''}">
   ${x ? '✓' : '○'} <b>${esc(ten)}</b>${x ? ` <span>${esc(x.ten_file || '')}${x.ky ? ` · đến ${esc(x.ky.den)}` : ''} · ${fmtDong(x.ds.size)} DA</span>` : ` <span>${phu || 'chưa tải file'}</span>`}</span>`;
 
-const TEN_FILE_DC = { TINH: 'B5-01 NS tỉnh', XA: 'B5-01 NS xã', TT37: 'THBC Thông tư 37', TT85: 'THBC Thông tư 85', DTKB: 'Sổ ĐTKB-GD' };
+const TEN_FILE_DC = { TINH: 'B5-01 NS tỉnh', XA: 'B5-01 NS xã', TT37: 'THBC Thông tư 37', TT85: 'THBC Thông tư 85', DTKB: 'Sổ ĐTKB-GD', TK8211: 'Số dư TK 8211', TK1713: 'Số dư TK 1713' };
 B5S.dtkb = {};   // sổ ĐTKB-GD theo mã KBNN lập sổ
 // Đọc file tải lên ở trang Đối chiếu: tự nhận B5-01 NS tỉnh / NS xã, THBC TT37 (mẫu 01b/TTKHN), THBC TT85 (biểu 03KBQT)
 async function docFileDC(files) {
@@ -128,6 +128,7 @@ async function docFileDC(files) {
         x.luu = false;
       }
       else if (loai === 'DTKB') { l = 'DTKB'; x = B5.docDTKB(rows); }
+      else { const tk = B5.nhanDangTK(rows); if (tk) { l = tk; x = B5.docTK(rows, tk); delete DCS.tk.cot[x.tk]; } }
       if (!x) continue;
       x.ten_file = fl.name + (wb.SheetNames.length > 1 ? ` (sheet ${n})` : ''); gap = true;
       if (l === 'DTKB') {
@@ -140,7 +141,7 @@ async function docFileDC(files) {
       toast(`Đã đọc ${TEN_FILE_DC[l]}: ${fmtDong(x.ds.size)} dự án.`, 'ok');
       break;
     }
-    if (!gap) toast(`Không nhận ra file: ${fl.name} (cần B5-01 NS tỉnh / NS xã, BC TT37 mẫu 01b/TTKHN, BC TT85 biểu 03KBQT hoặc sổ ĐTKB-GD).`, 'err');
+    if (!gap) toast(`Không nhận ra file: ${fl.name} (cần B5-01 NS tỉnh / NS xã, BC TT37 mẫu 01b/TTKHN, BC TT85 biểu 03KBQT, sổ ĐTKB-GD hoặc số dư TK 8211 / 1713 có mã COA).`, 'err');
   }
 }
 const nutTaiDC = ds => `<label class="btn small primary">📂 Tải file ${ds}…<input type="file" id="dcf" accept=".xls,.xlsx" multiple hidden></label>
@@ -246,12 +247,43 @@ function viewB501(v) {
     ${dongDC('Nguồn số liệu', `${oNguon('B5-01 NS tỉnh', f.TINH)}${oNguon('B5-01 NS xã', f.XA)}<span class="dc-ngan">⇄</span>${oNguon(TEN_FILE_DC[l], t)}
       ${nutTaiDC(`B5-01 NS tỉnh, NS xã, BC TT${l === 'TT85' ? '85' : '37'}`)}`)}
     ${new Set(ky).size > 1 ? `<div class="warnbox">⚠ Các file khác ngày số liệu (${[...new Set(ky)].map(esc).join(', ')}) – nên dùng cùng ngày để đối chiếu chính xác.</div>` : ''}
-  </div><div id="dckq"></div>`;
+  </div><div id="dckq"></div>${tab === 'b585' ? '<div id="dctk" style="margin-top:18px"></div>' : ''}`;
   ganTaiDC(v, viewB501);
+  if (tab === 'b585') veTK(v);
   const box = v.querySelector('#dckq');
   const thieu = [!f.TINH && 'B5-01 NS tỉnh', !f.XA && 'B5-01 NS xã', !t && `BC Thông tư ${l === 'TT85' ? '85' : '37'}`].filter(Boolean);
   if (thieu.length) { box.innerHTML = `<div class="card"><p class="muted" style="margin:0">Chưa đủ file: còn thiếu ${thieu.map(esc).join(', ')}. Bấm <b>📂 Tải file…</b> ở trên để chọn.</p></div>`; return; }
   veDoiChieu(box, moHinhB5(l, t, f), st, { tenFile: `Doi chieu B5-01 - ${l}`, ngay: t.ky?.den });
+}
+// ---- TT85 ⇄ số dư TABMIS: cột V ⇄ TK 8211, cột W ⇄ TK 1713 (mã dự án lấy trong đoạn mã COA)
+const TK_CT = { 8211: { k: 'TC', cot: 'V' }, 1713: { k: 'TU', cot: 'W' } };
+function veTK(v) {
+  const f = B5S.file, t = f.TT85, st = DCS.tk, ds = [f.TK8211, f.TK1713].filter(Boolean);
+  const wrap = v.querySelector('#dctk'); if (!wrap) return;
+  const chonCot = x => { const c = st.cot[x.tk] ?? x.cotMacDinh; return `<label class="small">Lấy số TK ${x.tk} ở cột <select data-tk="${x.tk}">${x.cots.map(o => `<option value="${o.c}" ${String(o.c) === String(c) ? 'selected' : ''}>${esc(o.ten)}</option>`).join('')}</select></label>`; };
+  wrap.innerHTML = `<div class="card dc-gon no-print"><h2>Đối chiếu số liệu: Thông tư 85 ⇄ số dư TABMIS (TK 8211, TK 1713)</h2>
+    ${dongDC('Nguồn số liệu', `${oNguon(TEN_FILE_DC.TT85, t)}<span class="dc-ngan">⇄</span>${oNguon(TEN_FILE_DC.TK8211, f.TK8211)}${oNguon(TEN_FILE_DC.TK1713, f.TK1713)}
+      <label class="btn small primary">📂 Tải file TK 8211 / TK 1713…<input type="file" id="dcftk" accept=".xls,.xlsx" multiple hidden></label>
+      <span class="muted small">File số dư tài khoản khai thác từ TABMIS, có cột tổ hợp tài khoản (mã COA); mã dự án là đoạn 7 chữ số, mã KBNN là đoạn 24xx trong COA. TT85 cột V ⇄ TK 8211, cột W ⇄ TK 1713.</span>`)}
+    ${ds.length ? dongDC('Cột lấy số', ds.map(chonCot).join(' ')) : ''}
+  </div><div id="dctkkq"></div>`;
+  wrap.querySelector('#dcftk').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; try { await docFileDC(fs); veTK(v); } catch (err) { fail(err); } });
+  wrap.querySelectorAll('select[data-tk]').forEach(s => s.onchange = () => { st.cot[s.dataset.tk] = s.value; veTK(v); });
+  const box = wrap.querySelector('#dctkkq');
+  const thieu = [!t && 'BC Thông tư 85', !ds.length && 'số dư TK 8211 hoặc TK 1713'].filter(Boolean);
+  if (thieu.length) { box.innerHTML = `<div class="card"><p class="muted" style="margin:0">Chưa đủ file: còn thiếu ${thieu.join(', ')}.</p></div>`; return; }
+  const cts = ds.map(x => {
+    const c = st.cot[x.tk] ?? x.cotMacDinh, kq = B5.soSanhTK(t, x, c), d = TK_CT[x.tk], [cot, ten] = COT_THBC_TEN.TT85[d.k];
+    const tenCot = x.cots.find(o => String(o.c) === String(c))?.ten || '';
+    return { k: d.k, ten, cot, moTa: `TT85 cột ${cot} ⇄ TK ${x.tk} (${tenCot})`, kq, rows: kq.rows };
+  });
+  const m = new Map();
+  for (const c of cts) for (const r of c.rows) {
+    const o = m.get(r.ma_da) || { key: r.ma_da, ma_da: r.ma_da, ten: r.ten, kb: r.kb, v: {} };
+    if (!o.ten) o.ten = r.ten; if (!o.kb) o.kb = r.kb;
+    o.v[c.k] = { a: r.a, b: r.b, lech: r.lech, coLech: r.coLech, ly_do: r.ly_do }; m.set(r.ma_da, o);
+  }
+  veDoiChieu(box, { a: 'THBC TT85', b: 'TABMIS', cts, rows: hoanTatDong(m, cts), coPhong: true }, st, { tenFile: 'Doi chieu TT85 - TK 8211 1713', ngay: t.ky?.den });
 }
 function viewTT3785(v) {
   const f = B5S.file, a = f.TT37, b = f.TT85, st = DCS.tt3785;

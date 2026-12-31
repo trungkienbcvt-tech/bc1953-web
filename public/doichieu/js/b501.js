@@ -283,3 +283,82 @@ export function docDTKB(rows) {
   for (const x of dau.values()) { x.kb = kb; if (!x.ten) x.ten = ct.get(x.ma_da)?.ten || ''; }
   return { loai: 'DTKB', ds: dau, kb, donVi, ky: kyIn(rows) };
 }
+
+// ---- Số dư tài khoản TABMIS (TK 8211, TK 1713) có mã dự án trong đoạn mã COA
+//   COA: các đoạn ngăn bởi dấu chấm/gạch (VD 01.8211.9301.3.8227050.00000.000.000.00000.2462.13.000)
+//   Mã dự án = đoạn 7 chữ số (mã ĐVQHNS) đứng sau tài khoản; mã KBNN = đoạn 4 chữ số 24xx sau mã dự án.
+const RE_COA = /^[0-9A-Za-z]{1,7}([.\-][0-9A-Za-z]{1,8}){3,}$/;
+export function tachCOA(s, tk) {
+  const seg = txt(s).split(/[.\-]/);
+  const iTK = seg.findIndex(x => /^\d{4}$/.test(x) && (!tk || x === tk));
+  if (iTK < 0) return null;
+  const iDA = seg.findIndex((x, i) => i > iTK && /^\d{7}$/.test(x));
+  if (iDA < 0) return null;
+  const kb = seg.find((x, i) => i > iDA && /^24\d\d$/.test(x)) || '';
+  return { tk: seg[iTK], ma_da: seg[iDA], kb };
+}
+// Tìm cột COA (cột có nhiều ô dạng mã COA) và tài khoản xuất hiện trong đó
+function timCotCOA(rows) {
+  const dem = {};
+  for (const r of rows.slice(0, 400)) (r || []).forEach((v, c) => { if (typeof v === 'string' && RE_COA.test(txt(v))) dem[c] = (dem[c] || 0) + 1; });
+  const c = Object.keys(dem).sort((a, b) => dem[b] - dem[a])[0];
+  return c === undefined || dem[c] < 1 ? null : +c;
+}
+export function nhanDangTK(rows) {
+  const c = timCotCOA(rows); if (c === null) return null;
+  const dem = { 8211: 0, 1713: 0 };
+  for (const r of rows.slice(0, 2000)) { const x = r?.[c] && tachCOA(r[c]); if (x && x.tk in dem) dem[x.tk]++; }
+  if (!dem[8211] && !dem[1713]) return null;
+  return dem[8211] >= dem[1713] ? 'TK8211' : 'TK1713';
+}
+// Đọc file số dư: cộng theo mã dự án (và theo mã KBNN) mọi cột số; người dùng chọn cột lấy số trên trang đối chiếu
+export function docTK(rows, loai) {
+  const tk = loai === 'TK8211' ? '8211' : '1713';
+  const cCOA = timCotCOA(rows);
+  if (cCOA === null) throw new Error(`File TK ${tk}: không tìm thấy cột tổ hợp tài khoản (mã COA).`);
+  const iDau = rows.findIndex(r => r?.[cCOA] && tachCOA(r[cCOA], tk));
+  // tiêu đề cột: ghép các dòng chữ ngay trên dòng số liệu đầu tiên (tối đa 3 dòng)
+  const tieuDe = c => { const p = []; for (let i = Math.max(0, iDau - 3); i < iDau; i++) { const t = txt(rows[i]?.[c]); if (t && !/^\d+$/.test(t) && !p.includes(t)) p.push(t); } return p.join(' – '); };
+  const sl = rows.slice(iDau, iDau + 300).filter(r => r?.[cCOA] && tachCOA(r[cCOA], tk));
+  const soCot = Math.max(...sl.map(r => r.length));
+  const cots = [];
+  for (let c = 0; c < soCot; c++) if (c !== cCOA && sl.some(r => typeof r[c] === 'number' || /^\(?-?[\d.,]+\)?$/.test(txt(r[c])) && soTien(r[c]))) { const ten = tieuDe(c) || `Cột ${c + 1}`; if (!/(^|– )(stt|số thứ tự|tt)$/i.test(ten)) cots.push({ c, ten }); }
+  if (!cots.length) throw new Error(`File TK ${tk}: không thấy cột số tiền.`);
+  // đơn vị: mặc định đồng (TABMIS); có dòng "Đơn vị tính: triệu/nghìn đồng" thì theo dòng đó
+  let hs = 1e-6;
+  for (const r of rows.slice(0, 15)) for (const v of r || []) { const t = norm(v); if (/đơn vị/.test(t)) { if (/triệu/.test(t)) hs = 1; else if (/nghìn|ngàn/.test(t)) hs = 1e-3; } }
+  const ds = new Map(); const tong = {};
+  for (let i = iDau; i < rows.length; i++) {
+    const r = rows[i]; const x = r?.[cCOA] && tachCOA(r[cCOA], tk); if (!x) continue;
+    const d = ds.get(x.ma_da) || { ma_da: x.ma_da, ten: '', kb: x.kb, so: {}, theoKB: {}, so_dong: 0 };
+    d.so_dong++; if (!d.kb) d.kb = x.kb;
+    const k = d.theoKB[x.kb] ||= {};
+    for (const { c } of cots) { const v = soTien(r[c]) * hs; d.so[c] = (d.so[c] || 0) + v; k[c] = (k[c] || 0) + v; tong[c] = (tong[c] || 0) + v; }
+    ds.set(x.ma_da, d);
+  }
+  // thêm cột tính: Dư cuối kỳ Nợ − Dư cuối kỳ Có (khi file có cả 2 cột)
+  const tn = c => norm(c.ten), cNo = cots.find(c => /cuối/.test(tn(c)) && /nợ/.test(tn(c))), cCo = cots.find(c => /cuối/.test(tn(c)) && /có/.test(tn(c)));
+  if (cNo && cCo) {
+    const hieu = o => { o.NC = (o[cNo.c] || 0) - (o[cCo.c] || 0); };
+    for (const d of ds.values()) { hieu(d.so); Object.values(d.theoKB).forEach(hieu); } hieu(tong);
+    cots.push({ c: 'NC', ten: `${cNo.ten} − ${cCo.ten}` });
+  }
+  // cột mặc định: "dư cuối kỳ" (ưu tiên bên Nợ), không có thì cột số cuối cùng
+  const t = c => norm(c.ten);
+  const mac = cots.find(c => c.c === 'NC') || cots.find(c => /cuối/.test(t(c)) && /nợ/.test(t(c))) || cots.find(c => /cuối/.test(t(c))) || cots.find(c => /dư/.test(t(c))) || cots[cots.length - 1];
+  return { loai, tk, ds, cots, cotMacDinh: mac.c, tong, ky: kyIn(rows) };
+}
+export function soSanhTK(tt, f, cot) {
+  const truong = f.tk === '8211' ? 'gtTC' : 'gtTU';
+  const ma = new Set([...tt.ds.keys(), ...f.ds.keys()]), rows = [];
+  for (const m of ma) {
+    const a = tt.ds.get(m), b = f.ds.get(m);
+    const r = { ma_da: m, ten: a?.ten || '', kb: a?.kb || b?.kb || '', a: a?.[truong] || 0, b: b?.so[cot] || 0 };
+    r.lech = r.a - r.b; r.coLech = Math.abs(r.lech) >= SAI_SO;
+    if (!r.coLech && !r.a && !r.b) continue;
+    r.ly_do = !r.coLech ? '' : !b ? `Chỉ có trên THBC, không có trên TK ${f.tk}` : !a ? `Chỉ có trên TK ${f.tk}, không có trên THBC` : r.lech > 0 ? `THBC lớn hơn TK ${f.tk}` : `TK ${f.tk} lớn hơn THBC`;
+    rows.push(r);
+  }
+  const sum = k => rows.reduce((s, r) => s + r[k], 0);
+  return { rows, tong: { a: sum('a'), b: sum('b'), lech: sum('lech') }, soLech: rows.filter(r => r.coLech).length };
+}
