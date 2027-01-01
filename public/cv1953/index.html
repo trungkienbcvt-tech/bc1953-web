@@ -2012,7 +2012,36 @@ function t85San(){var e=$('t85S');if(!e)return;
     var p=n?run('bcnTao',S.token,T85.ten,T85.b64).then(function(r){BCN.d=null;BCN.bg=null;return '✔ Đã tạo BC nhanh đến ngày '+String(r.ngay||'').split('-').reverse().join('/')+' ('+r.soDong+' dòng'+(r.chuaCo?', '+r.chuaCo+' dự án chưa xác định chủ đầu tư':'')+'). '}):Promise.resolve('');
     p.then(function(t1){return c?bc1953().then(function(t2){return t1+t2}):t1}).then(function(t){T85.done=t;toast('Đã đồng bộ.',6000);t85San()}).catch(function(er){b.disabled=false;b.textContent='🔄 Đồng bộ';toast(msg(er),8000)})}}
 function t85Tin(){run('t85Tin',S.token).then(function(r){T85.tin=r;t85Hien()}).catch(function(){var e=$('t85N');if(e)e.textContent=''})}
-function drawTt37(){var m=$('main'),x=T37.x,f=function(n){return Number(n).toLocaleString('vi-VN',{maximumFractionDigits:1})};
+var DB={f37:null,f85:null,r:''};
+function dbRead(fl,cb){if(fl.size>3.2e6){toast('File quá lớn (tối đa khoảng 3 MB).',6000);return}var fr=new FileReader();fr.onload=function(){var u=new Uint8Array(fr.result),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));cb(btoa(s))};fr.readAsArrayBuffer(fl)}
+function drawTt37(){var m=$('main');
+  var kyo=(S.dsKy||[]).filter(function(k){return !k.chuaMo}).map(function(k){return '<option value="'+(k.hienTai?'':k.ky)+'"'+(k.hienTai?' selected':'')+'>Kỳ '+k.nhan+(k.hienTai?' (đang mở)':'')+'</option>'}).join('');
+  var fl=function(id,btn,nm,col){return '<div class="expb" style="margin:8px 0"><input type="file" id="'+id+'" accept=".xlsx" style="display:none"><button class="pri" id="'+btn+'"'+(col?' style="background:'+col+'"':'')+'>📂 Chọn file '+nm+' (.xlsx)</button><span class="hint" style="margin:0" id="'+id+'N"></span></div>'};
+  m.innerHTML='<div class="pgh"><h2>📥 Tải TT85 / TT37 & đồng bộ</h2></div><div class="card" style="padding:16px">'+fl('dbF37','dbB37','TT37','')+fl('dbF85','dbB85','TT85','#0f766e')+
+   '<div style="margin:14px 0 6px"><b>Đồng bộ vào báo cáo:</b></div><div style="display:flex;flex-direction:column;gap:8px">'+
+   '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="dbA" checked> <b>BC 1953</b> (Đối chiếu THBC) <select id="dbK" style="width:auto;padding:4px 8px">'+kyo+'</select></label>'+
+   '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="dbC" checked> <b>BC đánh giá KPI</b></label>'+
+   '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="dbN" checked> <b>BC nhanh theo ngày</b></label></div>'+
+   '<div style="margin-top:14px"><button class="pri" id="dbG">🔄 Đồng bộ</button></div><div id="dbR" style="margin-top:10px">'+(DB.r||'')+'</div></div>';
+  var nm=function(){$('dbF37N').textContent=DB.f37?DB.f37.ten:'Chưa chọn file';$('dbF85N').textContent=DB.f85?DB.f85.ten:'Chưa chọn file'};nm();
+  $('dbB37').onclick=function(){$('dbF37').click()};$('dbB85').onclick=function(){$('dbF85').click()};
+  $('dbF37').onchange=function(){var f=this.files[0],i=this;if(!f)return;dbRead(f,function(b){DB.f37={ten:f.name,b64:b};i.value='';nm()})};
+  $('dbF85').onchange=function(){var f=this.files[0],i=this;if(!f)return;dbRead(f,function(b){DB.f85={ten:f.name,b64:b};i.value='';nm()})};
+  $('dbG').onclick=function(){var a=$('dbA').checked,c=$('dbC').checked,n=$('dbN').checked,f37=DB.f37,f85=DB.f85;
+    if(!a&&!c&&!n){toast('Chọn ít nhất một báo cáo cần đồng bộ.',5000);return}
+    if(!f37&&!f85){toast('Chọn file TT37 và/hoặc TT85.',5000);return}
+    if(c&&!f37){toast('BC đánh giá KPI cần file TT37 (số Ban điều phối): hãy chọn thêm file TT37 hoặc bỏ chọn BC KPI.',7000);return}
+    var ds=[a?'BC 1953':'',c?'BC đánh giá KPI':'',n?'BC nhanh theo ngày':''].filter(Boolean).join(', ');
+    if(!confirm('Đồng bộ vào: '+ds+'?\nSố cũ của các báo cáo được chọn sẽ bị thay thế.'))return;
+    var btn=this,out=[],ok=function(t){out.push('✔ '+t);$('dbR').innerHTML=out.map(esc).join('<br>')};btn.disabled=true;btn.textContent='Đang đồng bộ...';
+    var p=Promise.resolve(),x=null;
+    if(f85)p=p.then(function(){return run('t85Tai',S.token,f85.ten,f85.b64)}).then(function(r){T85.tin=r.t85;ok('Đã lưu số TT85 ('+r.t85.duAn+' dự án, đến ngày '+String(r.t85.ngay||'').split('-').reverse().join('/')+')')});
+    if(f85&&(n||a))p=p.then(function(){return run('bcnTao',S.token,f85.ten,f85.b64)}).then(function(r){BCN.d=null;BCN.bg=null;ok('BC nhanh theo ngày: đã tạo đến ngày '+String(r.ngay||'').split('-').reverse().join('/')+' ('+r.soDong+' dòng'+(r.chuaCo?', '+r.chuaCo+' dự án chưa xác định chủ đầu tư':'')+')')});
+    if(f37)p=p.then(function(){return run('tt37Xem',S.token,f37.ten,f37.b64)}).then(function(r){x=r;T37.id=r.id;ok('Đã đọc TT37 (đến ngày '+String(r.ngay||'').split('-').reverse().join('/')+')')});
+    if(f37&&(c||n||a))p=p.then(function(){return run('tt37Ghi',S.token,{kpi:c,bcn:(n||a),ngay:x.ngay,han:'',id:x.id},f37.ten,'')}).then(function(r){S.kp=null;BCN.d=null;(r.ghi||[]).forEach(function(t){ok(t)})});
+    if(a)p=p.then(function(){return run('thbcTuBcn',S.token,$('dbK').value)}).then(function(r){S.bt=null;ok('BC 1953 kỳ '+r.nhan+': '+r.dong+' dòng, tổng '+Number(r.tong).toLocaleString('vi-VN')+' triệu (theo BC nhanh đến ngày '+String(r.ngay||'').split('-').reverse().join('/')+')')});
+    p.then(function(){btn.disabled=false;btn.textContent='🔄 Đồng bộ';DB.r=out.map(esc).join('<br>')+'<br><b>Hoàn tất.</b>';$('dbR').innerHTML=DB.r;toast('Đã đồng bộ xong.',6000)}).catch(function(er){btn.disabled=false;btn.textContent='🔄 Đồng bộ';$('dbR').innerHTML=out.map(esc).join('<br>')+'<br><b style="color:#b91c1c">✖ '+esc(msg(er))+'</b>';toast(msg(er),8000)})}}
+function drawTt37Cu(){var m=$('main'),x=T37.x,f=function(n){return Number(n).toLocaleString('vi-VN',{maximumFractionDigits:1})};
   var kyo=(S.dsKy||[]).filter(function(k){return !k.chuaMo}).map(function(k){return '<option value="'+(k.hienTai?'':k.ky)+'">Kỳ '+k.nhan+(k.hienTai?' (đang mở)':'')+'</option>'}).join('');
   m.innerHTML='<div class="dmwarn" style="background:#f0f9ff;border-color:#bae6fd"><b>📥 Tải TT85 / TT37 và đồng bộ vào BC KPI · BC nhanh theo ngày · Đối chiếu THBC (BC 1953)</b><p class="hint" style="margin:6px 0 0">Tải file <b>TT85</b> (số theo dự án, dùng cho BC KPI và tạo BC nhanh) và/hoặc file <b>TT37</b> (Biểu 01b/TTKHN, số THBC). Sau khi tải xong, chọn nơi cần đồng bộ ở khung bên dưới.</p><b style="display:block;margin-top:8px">TT37 – Biểu 01b/TTKHN</b><p class="hint" style="margin:6px 0 0">Chọn file báo cáo kết quả thanh toán vốn đầu tư công (có đủ 12 khối KBNN). Hệ thống cộng số liệu theo <b>mã dự án</b>, tra <b>Danh mục dự án</b> để xếp đúng <b>chủ đầu tư</b>, rồi tạo số THBC cho cả <b>BC 1953</b> (lũy kế) và <b>BC đánh giá KPI</b> (kéo dài / năm × thanh toán KLHT / tạm ứng). Chỉ các dự án có số liệu phát sinh được tính.</p></div>'+
    '<div class="expb"><input type="file" id="t37F" accept=".xlsx" style="display:none"><button class="pri" id="t37B">📂 Chọn file TT37 (.xlsx)</button><span id="t37N" class="hint">'+(T37.ten?esc(T37.ten):'Chưa chọn file')+'</span></div>'+
