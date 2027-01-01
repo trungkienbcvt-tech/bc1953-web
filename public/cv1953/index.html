@@ -2031,7 +2031,7 @@ function dbRead(fl,cb){if(fl.size>12e6){toast('File quá lớn (tối đa khoả
   (function next(){if(k>=n){cb('up:'+id+':'+n);return}run('upChunk',S.token,id,k,b.substring(k*2.5e6,(k+1)*2.5e6)).then(function(){k++;next()}).catch(function(e){toast(msg(e),8000)})})()};fr.readAsArrayBuffer(fl)}
 function drawTt37(){var m=$('main');
   var kyo=(S.dsKy||[]).filter(function(k){return !k.chuaMo}).map(function(k){return '<option value="'+(k.hienTai?'':k.ky)+'"'+(k.hienTai?' selected':'')+'>Kỳ '+k.nhan+(k.hienTai?' (đang mở)':'')+'</option>'}).join('');
-  var fl=function(id,btn,nm,col){return '<div class="expb" style="margin:8px 0"><input type="file" id="'+id+'" accept=".xlsx" style="display:none"><button class="pri" id="'+btn+'"'+(col?' style="background:'+col+'"':'')+'>📂 Chọn file '+nm+' (.xlsx)</button><span class="hint" style="margin:0" id="'+id+'N"></span></div>'};
+  var fl=function(id,btn,nm,col){return '<div class="expb" style="margin:8px 0"><input type="file" id="'+id+'" accept=".xlsx,.xls" style="display:none"><button class="pri" id="'+btn+'"'+(col?' style="background:'+col+'"':'')+'>📂 Chọn file '+nm+' (.xlsx / .xls)</button><span class="hint" style="margin:0" id="'+id+'N"></span></div>'};
   m.innerHTML='<div class="pgh"><h2>📥 Tải TT85 / TT37 & đồng bộ</h2></div><div class="card" style="padding:16px">'+fl('dbF37','dbB37','TT37','')+fl('dbF85','dbB85','TT85','#0f766e')+
    '<div style="margin:14px 0 6px"><b>Đồng bộ vào báo cáo:</b></div><div style="display:flex;flex-direction:column;gap:8px">'+
    '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="dbA" checked> <b>BC 1953</b> (Đối chiếu THBC) <select id="dbK" style="width:auto;padding:4px 8px">'+kyo+'</select></label>'+
